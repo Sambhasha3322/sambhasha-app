@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -755,7 +755,7 @@
       </div>
 
       <button class="guest-btn" onclick="continueAsGuest()">
-        👤 Continue as Guest
+        ðŸ‘¤ Continue as Guest
       </button>
 
       <div class="divider">or sign in with account</div>
@@ -765,12 +765,12 @@
           <span>G</span> Continue with Google
         </button>
         <button class="social-btn apple" onclick="signInWithProvider('apple')">
-          <span></span> Continue with Apple
+          <span>ï£¿</span> Continue with Apple
         </button>
       </div>
 
       <button class="more-auth-toggle" id="moreAuthToggle" onclick="toggleMoreAuth()">
-        Use Phone OTP or Email instead ▾
+        Use Phone OTP or Email instead â–¾
       </button>
 
       <div id="moreAuthSection" style="display: none; flex-direction: column; gap: 12px;">
@@ -877,58 +877,58 @@
       <!-- TAB 1: SCAN & ASK VIEW -->
       <div id="scanTabSection" style="display: flex; flex-direction: column; gap: 14px;">
         <div class="lang-tabs">
-          <button class="tab-btn active" data-lang="te-IN" data-name="Telugu" onclick="selectLanguage(this)">తెలుగు</button>
-          <button class="tab-btn" data-lang="hi-IN" data-name="Hindi" onclick="selectLanguage(this)">हिन्दी</button>
+          <button class="tab-btn active" data-lang="te-IN" data-name="Telugu" onclick="selectLanguage(this)">à°¤à±†à°²à±à°—à±</button>
+          <button class="tab-btn" data-lang="hi-IN" data-name="Hindi" onclick="selectLanguage(this)">à¤¹à¤¿à¤¨à¥à¤¦à¥€</button>
           <button class="tab-btn" data-lang="en-IN" data-name="English" onclick="selectLanguage(this)">English</button>
-          <button class="tab-btn" data-lang="ta-IN" data-name="Tamil" onclick="selectLanguage(this)">தமிழ்</button>
+          <button class="tab-btn" data-lang="ta-IN" data-name="Tamil" onclick="selectLanguage(this)">à®¤à®®à®¿à®´à¯</button>
         </div>
 
         <div class="card">
           <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;" onchange="handleImageUpload(event)" />
           <button class="scan-btn" id="scanBtn" onclick="document.getElementById('imageInput').click()">
-            📷 ఫోటో తీయండి / అప్‌లోడ్ చేయండి
+            ðŸ“· à°«à±‹à°Ÿà±‹ à°¤à±€à°¯à°‚à°¡à°¿ / à°…à°ªà±â€Œà°²à±‹à°¡à± à°šà±‡à°¯à°‚à°¡à°¿
           </button>
 
           <div class="preview-wrap" id="previewWrap">
             <img id="previewImg" alt="Scanned document or item" />
           </div>
 
-          <div class="result-text result-placeholder" id="outputBox">మందులు, ప్రిస్క్రిప్షన్, బిల్లు లేదా ఏదైనా ఫారమ్ ఫోటో తీయండి.</div>
+          <div class="result-text result-placeholder" id="outputBox">à°®à°‚à°¦à±à°²à±, à°ªà±à°°à°¿à°¸à±à°•à±à°°à°¿à°ªà±à°·à°¨à±, à°¬à°¿à°²à±à°²à± à°²à±‡à°¦à°¾ à°à°¦à±ˆà°¨à°¾ à°«à°¾à°°à°®à± à°«à±‹à°Ÿà±‹ à°¤à±€à°¯à°‚à°¡à°¿.</div>
 
           <div class="audio-bar">
-            <button class="secondary-btn" id="listenBtn" onclick="replaySpeech()">🔊 వినండి</button>
-            <button class="secondary-btn" id="remindBtn" onclick="toggleReminderBox()">⏰ రిమైండర్</button>
-            <button class="stop-btn" id="stopBtn" onclick="stopSpeech()">ఆపు</button>
+            <button class="secondary-btn" id="listenBtn" onclick="replaySpeech()">ðŸ”Š à°µà°¿à°¨à°‚à°¡à°¿</button>
+            <button class="secondary-btn" id="remindBtn" onclick="toggleReminderBox()">â° à°°à°¿à°®à±ˆà°‚à°¡à°°à±</button>
+            <button class="stop-btn" id="stopBtn" onclick="stopSpeech()">à°†à°ªà±</button>
           </div>
 
           <!-- Multilingual Quick Reminder Drawer -->
           <div class="reminder-panel" id="reminderPanel">
-            <div class="field-label" id="remDrawerHeading" style="color: var(--primary);">మందులు / డాక్యుమెంట్ రిమైండర్ సెట్ చేయండి</div>
-            <input type="text" id="reminderTitleInput" placeholder="ఉదా: భోజనం తర్వాత మాత్ర వేసుకోండి" />
+            <div class="field-label" id="remDrawerHeading" style="color: var(--primary);">à°®à°‚à°¦à±à°²à± / à°¡à°¾à°•à±à°¯à±à°®à±†à°‚à°Ÿà± à°°à°¿à°®à±ˆà°‚à°¡à°°à± à°¸à±†à°Ÿà± à°šà±‡à°¯à°‚à°¡à°¿</div>
+            <input type="text" id="reminderTitleInput" placeholder="à°‰à°¦à°¾: à°­à±‹à°œà°¨à°‚ à°¤à°°à±à°µà°¾à°¤ à°®à°¾à°¤à±à°° à°µà±‡à°¸à±à°•à±‹à°‚à°¡à°¿" />
             <div class="two-col">
               <div class="field-group">
-                <label class="field-label" id="remTimeLabel">సమయం (Time)</label>
+                <label class="field-label" id="remTimeLabel">à°¸à°®à°¯à°‚ (Time)</label>
                 <input type="time" id="reminderTimeInput" value="09:00" />
               </div>
               <div class="field-group">
-                <label class="field-label" id="remRepeatLabel">పునరావృతం (Repeat)</label>
+                <label class="field-label" id="remRepeatLabel">à°ªà±à°¨à°°à°¾à°µà±ƒà°¤à°‚ (Repeat)</label>
                 <select id="reminderRepeatInput">
-                  <option value="Daily">రోజూ (Daily)</option>
-                  <option value="Once">ఒకసారి (Once)</option>
-                  <option value="Morning & Night">ఉదయం & రాత్రి</option>
+                  <option value="Daily">à°°à±‹à°œà±‚ (Daily)</option>
+                  <option value="Once">à°’à°•à°¸à°¾à°°à°¿ (Once)</option>
+                  <option value="Morning & Night">à°‰à°¦à°¯à°‚ & à°°à°¾à°¤à±à°°à°¿</option>
                 </select>
               </div>
             </div>
             <div class="field-group">
-              <label class="field-label" id="remLangLabel">రిమైండర్ భాష (Voice Language)</label>
+              <label class="field-label" id="remLangLabel">à°°à°¿à°®à±ˆà°‚à°¡à°°à± à°­à°¾à°· (Voice Language)</label>
               <select id="reminderLangInput">
-                <option value="te-IN">తెలుగు (Telugu)</option>
-                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="te-IN">à°¤à±†à°²à±à°—à± (Telugu)</option>
+                <option value="hi-IN">à¤¹à¤¿à¤¨à¥à¤¦à¥€ (Hindi)</option>
                 <option value="en-IN">English (India)</option>
-                <option value="ta-IN">தமிழ் (Tamil)</option>
+                <option value="ta-IN">à®¤à®®à®¿à®´à¯ (Tamil)</option>
               </select>
             </div>
-            <button class="primary-btn" id="remSaveBtn" style="min-height: 40px;" onclick="saveReminderFromScan()">రిమైండర్ సేవ్ చేయండి</button>
+            <button class="primary-btn" id="remSaveBtn" style="min-height: 40px;" onclick="saveReminderFromScan()">à°°à°¿à°®à±ˆà°‚à°¡à°°à± à°¸à±‡à°µà± à°šà±‡à°¯à°‚à°¡à°¿</button>
           </div>
 
           <!-- Share Scanned Explanation Strip -->
@@ -943,8 +943,8 @@
           </div>
 
           <div class="ask-row">
-            <button class="small-btn" id="micBtn" onclick="toggleVoiceInput()" title="Speak question">🎤</button>
-            <input type="text" id="questionInput" placeholder="సందేహం అడగండి..." />
+            <button class="small-btn" id="micBtn" onclick="toggleVoiceInput()" title="Speak question">ðŸŽ¤</button>
+            <input type="text" id="questionInput" placeholder="à°¸à°‚à°¦à±‡à°¹à°‚ à°…à°¡à°—à°‚à°¡à°¿..." />
             <button class="small-btn" onclick="askFollowUp()">Ask</button>
           </div>
         </div>
@@ -1042,10 +1042,10 @@
             <div class="field-group">
               <label class="field-label">Default Language</label>
               <select id="prefLangSelect" onchange="changeLanguageFromSettings(this.value)">
-                <option value="te-IN">తెలుగు (Telugu)</option>
-                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="te-IN">à°¤à±†à°²à±à°—à± (Telugu)</option>
+                <option value="hi-IN">à¤¹à¤¿à¤¨à¥à¤¦à¥€ (Hindi)</option>
                 <option value="en-IN">English (India)</option>
-                <option value="ta-IN">தமிழ் (Tamil)</option>
+                <option value="ta-IN">à®¤à®®à®¿à®´à¯ (Tamil)</option>
               </select>
             </div>
             <div class="field-group">
@@ -1096,18 +1096,18 @@
           <div class="two-col">
             <input type="time" id="settingsRemTime" value="20:00" />
             <select id="settingsRemRepeat">
-              <option value="Daily">Daily / రోజూ / रोज़</option>
-              <option value="Once">Once / ఒకసారి / एक बार</option>
+              <option value="Daily">Daily / à°°à±‹à°œà±‚ / à¤°à¥‹à¤œà¤¼</option>
+              <option value="Once">Once / à°’à°•à°¸à°¾à°°à°¿ / à¤à¤• à¤¬à¤¾à¤°</option>
               <option value="Morning & Night">Morning & Night</option>
             </select>
           </div>
           <div class="field-group">
             <label class="field-label">Reminder Language</label>
             <select id="settingsRemLang">
-              <option value="te-IN">తెలుగు (Telugu)</option>
-              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="te-IN">à°¤à±†à°²à±à°—à± (Telugu)</option>
+              <option value="hi-IN">à¤¹à¤¿à¤¨à¥à¤¦à¥€ (Hindi)</option>
               <option value="en-IN">English (India)</option>
-              <option value="ta-IN">தமிழ் (Tamil)</option>
+              <option value="ta-IN">à®¤à®®à®¿à®´à¯ (Tamil)</option>
             </select>
           </div>
           <div class="two-col">
@@ -1125,15 +1125,15 @@
   <nav class="bottom-nav" id="bottomNav">
     <div class="bottom-nav-inner">
       <button class="nav-item active" id="navScanBtn" onclick="switchBottomTab('scan')">
-        <span class="nav-icon">📷</span>
+        <span class="nav-icon">ðŸ“·</span>
         <span>Scan</span>
       </button>
       <button class="nav-item" id="navHistoryBtn" onclick="switchBottomTab('history')">
-        <span class="nav-icon">🕒</span>
+        <span class="nav-icon">ðŸ•’</span>
         <span id="navHistoryLabel">History</span>
       </button>
       <button class="nav-item" id="navSettingsBtn" onclick="switchBottomTab('settings')">
-        <span class="nav-icon">⚙️</span>
+        <span class="nav-icon">âš™ï¸</span>
         <span>Settings</span>
       </button>
     </div>
@@ -1166,10 +1166,10 @@
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     // Points to your Vercel serverless endpoint (or relative /api/gemini when hosted on Vercel)
-    // After deploying to Vercel, paste your Vercel URL here, e.g., "https://sambhasha-app.vercel.app/api/gemini"
+    // After deploying to Vercel, paste your Vercel URL here, e.g., "https://sambhasha3322.vercel.app/api/gemini"
     const PROXY_ENDPOINT = window.location.hostname.includes('vercel.app')
       ? '/api/gemini'
-      : 'https://sambhasha-app.vercel.app/api/gemini';
+      : 'https://sambhasha3322.vercel.app/api/gemini';
 
     const FIREBASE_CONFIG = {
       apiKey: "YOUR_FIREBASE_API_KEY",
@@ -1199,54 +1199,54 @@
     };
 
     const LANG_LABELS = {
-      'te-IN': 'తెలుగు',
-      'hi-IN': 'हिन्दी',
+      'te-IN': 'à°¤à±†à°²à±à°—à±',
+      'hi-IN': 'à¤¹à¤¿à¤¨à¥à¤¦à¥€',
       'en-IN': 'English',
-      'ta-IN': 'தமிழ்'
+      'ta-IN': 'à®¤à®®à®¿à®´à¯'
     };
 
     const UI_TEXT = {
       'te-IN': {
-        scanBtn: '📷 ఫోటో తీయండి / అప్‌లోడ్ చేయండి',
-        placeholder: 'మందులు, ప్రిస్క్రిప్షన్, బిల్లు లేదా ఏదైనా ఫారమ్ ఫోటో తీయండి.',
-        reading: 'చదువుతోంది...',
-        askPlaceholder: 'సందేహం అడగండి...',
-        listenBtn: '🔊 వినండి',
-        remindBtn: '⏰ రిమైండర్',
-        stopBtn: 'ఆపు',
-        remHeading: 'మందులు / డాక్యుమెంట్ రిమైండర్ సెట్ చేయండి',
-        remPlaceholder: 'ఉదా: భోజనం తర్వాత మాత్ర వేసుకోండి',
-        remTime: 'సమయం (Time)',
-        remRepeat: 'పునరావృతం (Repeat)',
-        remLang: 'రిమైండర్ భాష (Voice Language)',
-        remSave: 'రిమైండర్ సేవ్ చేయండి',
-        remAlertPrefix: 'సమ్భాష రిమైండర్',
-        remTestSample: 'మీ మందులు వేసుకునే సమయం అయింది.'
+        scanBtn: 'ðŸ“· à°«à±‹à°Ÿà±‹ à°¤à±€à°¯à°‚à°¡à°¿ / à°…à°ªà±â€Œà°²à±‹à°¡à± à°šà±‡à°¯à°‚à°¡à°¿',
+        placeholder: 'à°®à°‚à°¦à±à°²à±, à°ªà±à°°à°¿à°¸à±à°•à±à°°à°¿à°ªà±à°·à°¨à±, à°¬à°¿à°²à±à°²à± à°²à±‡à°¦à°¾ à°à°¦à±ˆà°¨à°¾ à°«à°¾à°°à°®à± à°«à±‹à°Ÿà±‹ à°¤à±€à°¯à°‚à°¡à°¿.',
+        reading: 'à°šà°¦à±à°µà±à°¤à±‹à°‚à°¦à°¿...',
+        askPlaceholder: 'à°¸à°‚à°¦à±‡à°¹à°‚ à°…à°¡à°—à°‚à°¡à°¿...',
+        listenBtn: 'ðŸ”Š à°µà°¿à°¨à°‚à°¡à°¿',
+        remindBtn: 'â° à°°à°¿à°®à±ˆà°‚à°¡à°°à±',
+        stopBtn: 'à°†à°ªà±',
+        remHeading: 'à°®à°‚à°¦à±à°²à± / à°¡à°¾à°•à±à°¯à±à°®à±†à°‚à°Ÿà± à°°à°¿à°®à±ˆà°‚à°¡à°°à± à°¸à±†à°Ÿà± à°šà±‡à°¯à°‚à°¡à°¿',
+        remPlaceholder: 'à°‰à°¦à°¾: à°­à±‹à°œà°¨à°‚ à°¤à°°à±à°µà°¾à°¤ à°®à°¾à°¤à±à°° à°µà±‡à°¸à±à°•à±‹à°‚à°¡à°¿',
+        remTime: 'à°¸à°®à°¯à°‚ (Time)',
+        remRepeat: 'à°ªà±à°¨à°°à°¾à°µà±ƒà°¤à°‚ (Repeat)',
+        remLang: 'à°°à°¿à°®à±ˆà°‚à°¡à°°à± à°­à°¾à°· (Voice Language)',
+        remSave: 'à°°à°¿à°®à±ˆà°‚à°¡à°°à± à°¸à±‡à°µà± à°šà±‡à°¯à°‚à°¡à°¿',
+        remAlertPrefix: 'à°¸à°®à±à°­à°¾à°· à°°à°¿à°®à±ˆà°‚à°¡à°°à±',
+        remTestSample: 'à°®à±€ à°®à°‚à°¦à±à°²à± à°µà±‡à°¸à±à°•à±à°¨à±‡ à°¸à°®à°¯à°‚ à°…à°¯à°¿à°‚à°¦à°¿.'
       },
       'hi-IN': {
-        scanBtn: '📷 फोटो लें / अपलोड करें',
-        placeholder: 'दवा, पर्चा, बिल या कोई भी फॉर्म स्कैन करें।',
-        reading: 'पढ़ रहा है...',
-        askPlaceholder: 'कोई सवाल पूछें...',
-        listenBtn: '🔊 सुनें',
-        remindBtn: '⏰ रिमाइंडर',
-        stopBtn: 'रुकें',
-        remHeading: 'दवा / दस्तावेज़ रिमाइंडर सेट करें',
-        remPlaceholder: 'उदा: खाना खाने के बाद गोली लें',
-        remTime: 'समय (Time)',
-        remRepeat: 'दोहराव (Repeat)',
-        remLang: 'रिमाइंडर की भाषा',
-        remSave: 'रिमाइंडर सेव करें',
-        remAlertPrefix: 'सम्भाषा रिमाइंडर',
-        remTestSample: 'आपकी दवा लेने का समय हो गया है।'
+        scanBtn: 'ðŸ“· à¤«à¥‹à¤Ÿà¥‹ à¤²à¥‡à¤‚ / à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚',
+        placeholder: 'à¤¦à¤µà¤¾, à¤ªà¤°à¥à¤šà¤¾, à¤¬à¤¿à¤² à¤¯à¤¾ à¤•à¥‹à¤ˆ à¤­à¥€ à¤«à¥‰à¤°à¥à¤® à¤¸à¥à¤•à¥ˆà¤¨ à¤•à¤°à¥‡à¤‚à¥¤',
+        reading: 'à¤ªà¤¢à¤¼ à¤°à¤¹à¤¾ à¤¹à¥ˆ...',
+        askPlaceholder: 'à¤•à¥‹à¤ˆ à¤¸à¤µà¤¾à¤² à¤ªà¥‚à¤›à¥‡à¤‚...',
+        listenBtn: 'ðŸ”Š à¤¸à¥à¤¨à¥‡à¤‚',
+        remindBtn: 'â° à¤°à¤¿à¤®à¤¾à¤‡à¤‚à¤¡à¤°',
+        stopBtn: 'à¤°à¥à¤•à¥‡à¤‚',
+        remHeading: 'à¤¦à¤µà¤¾ / à¤¦à¤¸à¥à¤¤à¤¾à¤µà¥‡à¤œà¤¼ à¤°à¤¿à¤®à¤¾à¤‡à¤‚à¤¡à¤° à¤¸à¥‡à¤Ÿ à¤•à¤°à¥‡à¤‚',
+        remPlaceholder: 'à¤‰à¤¦à¤¾: à¤–à¤¾à¤¨à¤¾ à¤–à¤¾à¤¨à¥‡ à¤•à¥‡ à¤¬à¤¾à¤¦ à¤—à¥‹à¤²à¥€ à¤²à¥‡à¤‚',
+        remTime: 'à¤¸à¤®à¤¯ (Time)',
+        remRepeat: 'à¤¦à¥‹à¤¹à¤°à¤¾à¤µ (Repeat)',
+        remLang: 'à¤°à¤¿à¤®à¤¾à¤‡à¤‚à¤¡à¤° à¤•à¥€ à¤­à¤¾à¤·à¤¾',
+        remSave: 'à¤°à¤¿à¤®à¤¾à¤‡à¤‚à¤¡à¤° à¤¸à¥‡à¤µ à¤•à¤°à¥‡à¤‚',
+        remAlertPrefix: 'à¤¸à¤®à¥à¤­à¤¾à¤·à¤¾ à¤°à¤¿à¤®à¤¾à¤‡à¤‚à¤¡à¤°',
+        remTestSample: 'à¤†à¤ªà¤•à¥€ à¤¦à¤µà¤¾ à¤²à¥‡à¤¨à¥‡ à¤•à¤¾ à¤¸à¤®à¤¯ à¤¹à¥‹ à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤'
       },
       'en-IN': {
-        scanBtn: '📷 Scan / Upload Photo',
+        scanBtn: 'ðŸ“· Scan / Upload Photo',
         placeholder: 'Upload a medicine strip, prescription, bill, or official form.',
         reading: 'Reading...',
         askPlaceholder: 'Ask a follow-up question...',
-        listenBtn: '🔊 Listen',
-        remindBtn: '⏰ Remind',
+        listenBtn: 'ðŸ”Š Listen',
+        remindBtn: 'â° Remind',
         stopBtn: 'Stop',
         remHeading: 'Set Medicine / Document Reminder',
         remPlaceholder: 'e.g., Take tablet after lunch / Pay bill',
@@ -1258,21 +1258,21 @@
         remTestSample: 'Time to take your scheduled medicine.'
       },
       'ta-IN': {
-        scanBtn: '📷 புகைப்படம் எடுக்கவும் / பதிவேற்றவும்',
-        placeholder: 'மருந்து, மருந்துச்சீட்டு, பில் அல்லது படிவத்தை ஸ்கேன் செய்யவும்.',
-        reading: 'படிக்கிறது...',
-        askPlaceholder: 'கேள்வி கேளுங்கள்...',
-        listenBtn: '🔊 கேளுங்கள்',
-        remindBtn: '⏰ நினைவூட்டல்',
-        stopBtn: 'நிறுத்து',
-        remHeading: 'மருந்து / ஆவண நினைவூட்டல் அமைக்கவும்',
-        remPlaceholder: 'எ.கா: உணவுக்குப் பின் மாத்திரை எடுக்கவும்',
-        remTime: 'நேரம் (Time)',
-        remRepeat: 'மீண்டும் (Repeat)',
-        remLang: 'நினைவூட்டல் மொழி',
-        remSave: 'நினைவூட்டலை சேமிக்கவும்',
-        remAlertPrefix: 'சம்பாஷா நினைவூட்டல்',
-        remTestSample: 'உங்கள் மருந்து எடுத்துக்கொள்ளும் நேரம் வந்துவிட்டது.'
+        scanBtn: 'ðŸ“· à®ªà¯à®•à¯ˆà®ªà¯à®ªà®Ÿà®®à¯ à®Žà®Ÿà¯à®•à¯à®•à®µà¯à®®à¯ / à®ªà®¤à®¿à®µà¯‡à®±à¯à®±à®µà¯à®®à¯',
+        placeholder: 'à®®à®°à¯à®¨à¯à®¤à¯, à®®à®°à¯à®¨à¯à®¤à¯à®šà¯à®šà¯€à®Ÿà¯à®Ÿà¯, à®ªà®¿à®²à¯ à®…à®²à¯à®²à®¤à¯ à®ªà®Ÿà®¿à®µà®¤à¯à®¤à¯ˆ à®¸à¯à®•à¯‡à®©à¯ à®šà¯†à®¯à¯à®¯à®µà¯à®®à¯.',
+        reading: 'à®ªà®Ÿà®¿à®•à¯à®•à®¿à®±à®¤à¯...',
+        askPlaceholder: 'à®•à¯‡à®³à¯à®µà®¿ à®•à¯‡à®³à¯à®™à¯à®•à®³à¯...',
+        listenBtn: 'ðŸ”Š à®•à¯‡à®³à¯à®™à¯à®•à®³à¯',
+        remindBtn: 'â° à®¨à®¿à®©à¯ˆà®µà¯‚à®Ÿà¯à®Ÿà®²à¯',
+        stopBtn: 'à®¨à®¿à®±à¯à®¤à¯à®¤à¯',
+        remHeading: 'à®®à®°à¯à®¨à¯à®¤à¯ / à®†à®µà®£ à®¨à®¿à®©à¯ˆà®µà¯‚à®Ÿà¯à®Ÿà®²à¯ à®…à®®à¯ˆà®•à¯à®•à®µà¯à®®à¯',
+        remPlaceholder: 'à®Ž.à®•à®¾: à®‰à®£à®µà¯à®•à¯à®•à¯à®ªà¯ à®ªà®¿à®©à¯ à®®à®¾à®¤à¯à®¤à®¿à®°à¯ˆ à®Žà®Ÿà¯à®•à¯à®•à®µà¯à®®à¯',
+        remTime: 'à®¨à¯‡à®°à®®à¯ (Time)',
+        remRepeat: 'à®®à¯€à®£à¯à®Ÿà¯à®®à¯ (Repeat)',
+        remLang: 'à®¨à®¿à®©à¯ˆà®µà¯‚à®Ÿà¯à®Ÿà®²à¯ à®®à¯Šà®´à®¿',
+        remSave: 'à®¨à®¿à®©à¯ˆà®µà¯‚à®Ÿà¯à®Ÿà®²à¯ˆ à®šà¯‡à®®à®¿à®•à¯à®•à®µà¯à®®à¯',
+        remAlertPrefix: 'à®šà®®à¯à®ªà®¾à®·à®¾ à®¨à®¿à®©à¯ˆà®µà¯‚à®Ÿà¯à®Ÿà®²à¯',
+        remTestSample: 'à®‰à®™à¯à®•à®³à¯ à®®à®°à¯à®¨à¯à®¤à¯ à®Žà®Ÿà¯à®¤à¯à®¤à¯à®•à¯à®•à¯Šà®³à¯à®³à¯à®®à¯ à®¨à¯‡à®°à®®à¯ à®µà®¨à¯à®¤à¯à®µà®¿à®Ÿà¯à®Ÿà®¤à¯.'
       }
     };
 
@@ -1478,7 +1478,7 @@
       const btn = document.getElementById('moreAuthToggle');
       const hidden = sec.style.display === 'none';
       sec.style.display = hidden ? 'flex' : 'none';
-      btn.textContent = hidden ? 'Hide Phone / Email options ▴' : 'Use Phone OTP or Email instead ▾';
+      btn.textContent = hidden ? 'Hide Phone / Email options â–´' : 'Use Phone OTP or Email instead â–¾';
     };
 
     window.setAuthMode = function (mode) {
@@ -1652,13 +1652,13 @@
     // ==================== INVITE A FRIEND & SHARE EXPLANATION ====================
     window.inviteFriendWhatsApp = function () {
       const link = document.getElementById('inviteLinkBox').value;
-      const msg = `Try Sambhasha — a simple multilingual voice assistant to read medicine strips, prescriptions, bills, and forms in Telugu, Hindi, English, and Tamil: ${link}`;
+      const msg = `Try Sambhasha â€” a simple multilingual voice assistant to read medicine strips, prescriptions, bills, and forms in Telugu, Hindi, English, and Tamil: ${link}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
     window.inviteFriendNative = async function () {
       const link = document.getElementById('inviteLinkBox').value;
-      const msg = `Try Sambhasha — read medicine strips, prescriptions, and bills easily by voice in Telugu, Hindi, English, and Tamil.`;
+      const msg = `Try Sambhasha â€” read medicine strips, prescriptions, and bills easily by voice in Telugu, Hindi, English, and Tamil.`;
       if (navigator.share) {
         try {
           await navigator.share({ title: 'Sambhasha App', text: msg, url: link });
@@ -1789,7 +1789,7 @@
         div.innerHTML = `
           <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.9rem; font-weight: 600; color: var(--text);">${escapeHtml(rem.title)}</div>
-            <div style="font-size: 0.78rem; color: var(--primary); font-weight: 600;">⏰ ${format24ToUserPref(rem.time24)} • ${rem.repeat} • ${langBadge}</div>
+            <div style="font-size: 0.78rem; color: var(--primary); font-weight: 600;">â° ${format24ToUserPref(rem.time24)} â€¢ ${rem.repeat} â€¢ ${langBadge}</div>
           </div>
           <button class="mini-btn del" onclick="deleteReminder('${rem.id}')">Remove</button>
         `;
@@ -1809,7 +1809,7 @@
       if (speakAlarm) {
         speakWithEdgeVoice(spokenLine, targetLang);
       } else {
-        alert(`⏰ ${spokenLine}`);
+        alert(`â° ${spokenLine}`);
       }
     }
 
@@ -1928,7 +1928,7 @@
 
       listEl.innerHTML = '';
       items.forEach((item) => {
-        const icon = item.type === 'Question' ? '💬' : '📄';
+        const icon = item.type === 'Question' ? 'ðŸ’¬' : 'ðŸ“„';
         const formattedTime = item.createdIso ? formatDisplayTime(item.createdIso) : (item.timestamp || '');
         const div = document.createElement('div');
         div.className = 'history-item';
@@ -1942,7 +1942,7 @@
             <div class="history-time">${formattedTime}</div>
             <div class="history-a">${escapeHtml(item.response)}</div>
             <div class="history-actions">
-              <button class="mini-btn" onclick="replayHistoryItem('${item.id}')">🔊 Listen</button>
+              <button class="mini-btn" onclick="replayHistoryItem('${item.id}')">ðŸ”Š Listen</button>
               <button class="mini-btn" onclick="shareHistoryItem('${item.id}')">Share</button>
               <button class="mini-btn" onclick="openHistoryInScan('${item.id}')">Open</button>
               <button class="mini-btn del" onclick="deleteHistoryItem('${item.id}', '${item.docId || ''}')">Delete</button>
@@ -2201,7 +2201,7 @@
       outputBox.textContent = labels.reading;
       stopSpeech();
 
-      const prompt = `You are Sambhasha, a concise voice accessibility assistant. Examine this image carefully—it could be a medicine strip, doctor's prescription, utility bill, official/government form, bank notice, receipt, or product label.
+      const prompt = `You are Sambhasha, a concise voice accessibility assistant. Examine this image carefullyâ€”it could be a medicine strip, doctor's prescription, utility bill, official/government form, bank notice, receipt, or product label.
 
 Respond ONLY in natural, simple ${selectedLangName} (using native ${selectedLangName} script).
 Do NOT use bullet points, headings, or long paragraphs. Write ONLY 2 to 3 short, direct spoken sentences summarizing what this document/item is and the most important details:
