@@ -2231,10 +2231,18 @@
       reader.readAsDataURL(file);
     };
 
+    const TRANSLATE_TARGETS = {
+      'te-IN': 'te',
+      'hi-IN': 'hi',
+      'en-IN': 'en',
+      'ta-IN': 'ta'
+    };
+
+    let lastEnglishSummary = '';
+
     function buildEnglishSummary(rawText) {
       const cleaned = rawText
         .replace(/[|{}\[\]~`]/g, ' ')
-        .replace(/\b[A-Za-z]\b/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
 
@@ -2244,13 +2252,11 @@
 
       const lower = cleaned.toLowerCase();
 
-      // 1. Aadhaar / Government Form detection
       if (lower.includes('aadhaar') || lower.includes('enrolment') || lower.includes('uidai') || lower.includes('biometric')) {
         const isFree = lower.includes('no charges') || lower.includes('free');
         return `This is an Aadhaar Enrolment and Update Form from the Government of India. ${isFree ? 'Enrolment and mandatory biometric updates are free of charge. ' : ''}Fill in the form using capital letters and provide your Aadhaar number if updating details.`;
       }
 
-      // 2. Medicine / Prescription detection
       if (/(tablet|capsule|mg|ml|syrup|exp|expiry|dose|dosage|rx|pharmacy|paracetamol|amoxicillin|cetirizine)/i.test(lower)) {
         const expMatch = cleaned.match(/(?:exp|expiry|exp\. date)[:\s-]*([A-Za-z0-9\/\-]+)/i);
         const doseMatch = cleaned.match(/(\d+\s*(?:mg|ml|mcg))/i);
@@ -2259,14 +2265,12 @@
         return `This is a medicine label for ${medName}${doseMatch ? ` (${doseMatch[1]})` : ''}.${expMatch ? ` Expiry date is ${expMatch[1]}.` : ''} Please confirm the exact dosage with your doctor before taking it.`;
       }
 
-      // 3. Electricity / Utility Bill detection
       if (/(electricity|bill|kwh|units|due date|consumer|tariff|total amount|payable|tsspdcl|bescom|mahavitaran)/i.test(lower)) {
-        const amtMatch = cleaned.match(/(?:total|amount|payable|rs\.?|inr)[:\s₹]*([0-9,]+(?:\.\d{1,2})?)/i);
+        const amtMatch = cleaned.match(/(?:total|amount|payable|rs\.?|inr)[:\s\u20B9]*([0-9,]+(?:\.\d{1,2})?)/i);
         const dueMatch = cleaned.match(/(?:due date|pay by)[:\s-]*([0-9A-Za-z\/\-]+)/i);
         return `This is an electricity or utility bill.${amtMatch ? ` The total amount due is Rupees ${amtMatch[1]}.` : ''}${dueMatch ? ` The due date is ${dueMatch[1]}.` : ''}`;
       }
 
-      // 4. General document fallback (clean top readable sentences)
       const lines = rawText
         .split('\n')
         .map(l => l.replace(/[^A-Za-z0-9.,:/()\-\s]/g, '').replace(/\s+/g, ' ').trim())
@@ -2304,8 +2308,34 @@
       return englishText;
     }
 
+    async function renderTranslatedSummary(fileName = 'Scanned Document', saveHistory = true) {
+      const outputBox = document.getElementById('outputBox');
+      const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
+      outputBox.className = 'result-text result-placeholder';
+      outputBox.textContent = labels.reading;
+
+      const localizedOutput = await translateToSelectedLanguage(lastEnglishSummary);
+      outputBox.className = 'result-text';
+      outputBox.textContent = localizedOutput;
+      document.getElementById('shareSection').style.display = 'flex';
+      speakWithEdgeVoice(localizedOutput);
+
+      if (saveHistory) {
+        await saveToUserHistory({
+          type: 'Scan',
+          title: fileName,
+          response: localizedOutput
+        });
+      }
+    }
+
     async function analyzeCurrentImage(fileName = 'Document Scan') {
       if (!currentImageDataUrl) return;
+
+      if (lastEnglishSummary && fileName === 'Document Scan') {
+        await renderTranslatedSummary(fileName, false);
+        return;
+      }
 
       const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
       const outputBox = document.getElementById('outputBox');
@@ -2337,22 +2367,10 @@
         await worker.terminate();
 
         lastExtractedText = (text || '').trim();
-        progressText.textContent = `Translating into ${selectedLangName}...`;
+        lastEnglishSummary = buildEnglishSummary(lastExtractedText);
         progressBar.style.width = '95%';
 
-        const englishSummary = buildEnglishSummary(lastExtractedText);
-        const localizedOutput = await translateToSelectedLanguage(englishSummary);
-
-        outputBox.className = 'result-text';
-        outputBox.textContent = localizedOutput;
-        document.getElementById('shareSection').style.display = 'flex';
-        speakWithEdgeVoice(localizedOutput);
-
-        await saveToUserHistory({
-          type: 'Scan',
-          title: fileName || 'Scanned Document',
-          response: localizedOutput
-        });
+        await renderTranslatedSummary(fileName || 'Scanned Document', true);
       } catch (err) {
         outputBox.className = 'result-text';
         outputBox.textContent = `OCR Error: ${err.message || 'Could not process image.'}`;
