@@ -43,7 +43,6 @@
       gap: 14px;
     }
 
-    /* Compact Header */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -93,7 +92,6 @@
       background: #f1f5f9;
     }
 
-    /* Clean Card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -111,7 +109,6 @@
       color: var(--text);
     }
 
-    /* Auth & Profile Onboarding */
     .auth-header {
       text-align: center;
       padding-bottom: 2px;
@@ -329,7 +326,6 @@
       color: var(--success);
     }
 
-    /* User Strip */
     .user-strip {
       display: flex;
       justify-content: space-between;
@@ -354,7 +350,6 @@
       color: var(--text);
     }
 
-    /* 4 Top Language Tabs */
     .lang-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -462,7 +457,6 @@
       cursor: pointer;
     }
 
-    /* Share & Reminder Quick Row */
     .share-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -506,7 +500,6 @@
       white-space: nowrap;
     }
 
-    /* Reminder Box */
     .reminder-panel {
       background: var(--primary-light);
       border: 1px solid #bfdbfe;
@@ -528,7 +521,6 @@
       gap: 8px;
     }
 
-    /* Toggle Switch */
     .toggle-row {
       display: flex;
       justify-content: space-between;
@@ -578,7 +570,6 @@
       transform: translateX(20px);
     }
 
-    /* GPay / PhonePe Style History Tab View */
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -690,7 +681,6 @@
       background: #fef2f2;
     }
 
-    /* Fixed Bottom Navigation Bar (3 Tabs: Scan, History, Settings) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -748,7 +738,6 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Minimal Top Bar -->
     <div class="top-bar">
       <span class="brand">Sambhasha</span>
       <div class="top-controls" id="appTopControls" style="display: none;">
@@ -876,7 +865,6 @@
 
     <!-- ==================== 2. MAIN APP VIEW ==================== -->
     <div id="mainAppView" style="display: none; flex-direction: column; gap: 14px;">
-      <!-- Signed-in / Guest User Strip -->
       <div class="user-strip">
         <div class="user-info">Hi, <strong id="currentUserLabel">Guest</strong></div>
         <div style="display: flex; gap: 6px;">
@@ -887,7 +875,6 @@
 
       <!-- TAB 1: SCAN & ASK VIEW -->
       <div id="scanTabSection" style="display: flex; flex-direction: column; gap: 14px;">
-        <!-- 4 Language Tabs at Top -->
         <div class="lang-tabs">
           <button class="tab-btn active" data-lang="te-IN" data-name="Telugu" onclick="selectLanguage(this)">తెలుగు</button>
           <button class="tab-btn" data-lang="hi-IN" data-name="Hindi" onclick="selectLanguage(this)">हिन्दी</button>
@@ -895,7 +882,6 @@
           <button class="tab-btn" data-lang="ta-IN" data-name="Tamil" onclick="selectLanguage(this)">தமிழ்</button>
         </div>
 
-        <!-- Main Scan & Result Card -->
         <div class="card">
           <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;" onchange="handleImageUpload(event)" />
           <button class="scan-btn" id="scanBtn" onclick="document.getElementById('imageInput').click()">
@@ -908,32 +894,40 @@
 
           <div class="result-text result-placeholder" id="outputBox">మందులు, ప్రిస్క్రిప్షన్, బిల్లు లేదా ఏదైనా ఫారమ్ ఫోటో తీయండి.</div>
 
-          <!-- Audio + Set Reminder Row -->
           <div class="audio-bar">
-            <button class="secondary-btn" onclick="replaySpeech()">🔊 Listen</button>
-            <button class="secondary-btn" onclick="toggleReminderBox()">⏰ Remind</button>
-            <button class="stop-btn" onclick="stopSpeech()">Stop</button>
+            <button class="secondary-btn" id="listenBtn" onclick="replaySpeech()">🔊 వినండి</button>
+            <button class="secondary-btn" id="remindBtn" onclick="toggleReminderBox()">⏰ రిమైండర్</button>
+            <button class="stop-btn" id="stopBtn" onclick="stopSpeech()">ఆపు</button>
           </div>
 
-          <!-- Quick Reminder Drawer -->
+          <!-- Multilingual Quick Reminder Drawer -->
           <div class="reminder-panel" id="reminderPanel">
-            <div class="field-label" style="color: var(--primary);">Set Medicine / Document Reminder</div>
-            <input type="text" id="reminderTitleInput" placeholder="e.g., Take tablet after lunch / Pay electricity bill" />
+            <div class="field-label" id="remDrawerHeading" style="color: var(--primary);">మందులు / డాక్యుమెంట్ రిమైండర్ సెట్ చేయండి</div>
+            <input type="text" id="reminderTitleInput" placeholder="ఉదా: భోజనం తర్వాత మాత్ర వేసుకోండి" />
             <div class="two-col">
               <div class="field-group">
-                <label class="field-label">Time</label>
+                <label class="field-label" id="remTimeLabel">సమయం (Time)</label>
                 <input type="time" id="reminderTimeInput" value="09:00" />
               </div>
               <div class="field-group">
-                <label class="field-label">Repeat</label>
+                <label class="field-label" id="remRepeatLabel">పునరావృతం (Repeat)</label>
                 <select id="reminderRepeatInput">
-                  <option value="Daily">Daily</option>
-                  <option value="Once">Once</option>
-                  <option value="Morning & Night">Morning & Night</option>
+                  <option value="Daily">రోజూ (Daily)</option>
+                  <option value="Once">ఒకసారి (Once)</option>
+                  <option value="Morning & Night">ఉదయం & రాత్రి</option>
                 </select>
               </div>
             </div>
-            <button class="primary-btn" style="min-height: 40px;" onclick="saveReminderFromScan()">Save Reminder</button>
+            <div class="field-group">
+              <label class="field-label" id="remLangLabel">రిమైండర్ భాష (Voice Language)</label>
+              <select id="reminderLangInput">
+                <option value="te-IN">తెలుగు (Telugu)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="ta-IN">தமிழ் (Tamil)</option>
+              </select>
+            </div>
+            <button class="primary-btn" id="remSaveBtn" style="min-height: 40px;" onclick="saveReminderFromScan()">రిమైండర్ సేవ్ చేయండి</button>
           </div>
 
           <!-- Share Scanned Explanation Strip -->
@@ -959,7 +953,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: HISTORY VIEW (GPay / PhonePe Style) -->
+      <!-- TAB 2: HISTORY VIEW -->
       <div id="historyTabSection" style="display: none; flex-direction: column; gap: 12px;">
         <div class="history-header">
           <h3>Scan & Query History</h3>
@@ -977,14 +971,13 @@
 
       <!-- TAB 3: SETTINGS, PROFILE, REMINDERS & INVITE -->
       <div id="settingsTabSection" style="display: none; flex-direction: column; gap: 14px;">
-        <!-- Invite a Friend Card -->
         <div class="card">
           <div class="section-title">Invite a Friend</div>
           <p style="font-size: 0.86rem; color: var(--muted);">
             Share Sambhasha with family or elders so they can read medicines, prescriptions, and bills easily by voice.
           </p>
           <div class="ask-row">
-            <input type="text" id="inviteLinkBox" readonly value="https://sambhasha.app/invite" />
+            <input type="text" id="inviteLinkBox" readonly value="https://sambhasha3322.github.io/sambhasha-app/" />
             <button class="small-btn" onclick="copyInviteLink()">Copy</button>
           </div>
           <div class="two-col">
@@ -993,7 +986,6 @@
           </div>
         </div>
 
-        <!-- Personal Profile Details Card -->
         <div class="card">
           <div class="section-title">Personal Information</div>
           <div class="field-group">
@@ -1039,7 +1031,6 @@
           <button class="primary-btn" onclick="saveProfileChanges()">Update Profile</button>
         </div>
 
-        <!-- App Preferences & Time Format -->
         <div class="card">
           <div class="section-title">App Preferences</div>
 
@@ -1076,14 +1067,13 @@
           </div>
         </div>
 
-        <!-- Notification & Medicine Reminders Card -->
         <div class="card">
           <div class="section-title">Notifications & Medicine Reminders</div>
 
           <div class="toggle-row">
             <div>
               <div style="font-size: 0.92rem; font-weight: 600;">Enable Reminders & Alerts</div>
-              <div style="font-size: 0.78rem; color: var(--muted);">Browser notification + voice alert at scheduled time</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Browser notification + voice alert in selected language</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="notifToggle" onchange="toggleNotificationsPreference()" />
@@ -1094,7 +1084,7 @@
           <div class="toggle-row">
             <div>
               <div style="font-size: 0.92rem; font-weight: 600;">Speak Reminder Aloud</div>
-              <div style="font-size: 0.78rem; color: var(--muted);">Read medicine reminder when alarm triggers</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Read medicine reminder in Telugu, Hindi, English, or Tamil</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="voiceAlarmToggle" checked onchange="savePreferences()" />
@@ -1102,22 +1092,30 @@
             </label>
           </div>
 
-          <!-- Add Manual Reminder -->
           <div class="field-group" style="margin-top: 4px;">
             <label class="field-label">Add New Reminder</label>
-            <input type="text" id="settingsRemTitle" placeholder="Medicine or document name" />
+            <input type="text" id="settingsRemTitle" placeholder="Medicine or document name (in any language)" />
           </div>
           <div class="two-col">
             <input type="time" id="settingsRemTime" value="20:00" />
             <select id="settingsRemRepeat">
-              <option value="Daily">Daily</option>
-              <option value="Once">Once</option>
+              <option value="Daily">Daily / రోజూ / रोज़</option>
+              <option value="Once">Once / ఒకసారి / एक बार</option>
               <option value="Morning & Night">Morning & Night</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Reminder Language</label>
+            <select id="settingsRemLang">
+              <option value="te-IN">తెలుగు (Telugu)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="en-IN">English (India)</option>
+              <option value="ta-IN">தமிழ் (Tamil)</option>
             </select>
           </div>
           <div class="two-col">
             <button class="dark-btn" onclick="addReminderFromSettings()">+ Add Reminder</button>
-            <button class="secondary-btn" style="height: 44px;" onclick="testReminderNotification()">Test Alert</button>
+            <button class="secondary-btn" style="height: 44px;" onclick="testReminderNotification()">Test Voice Alert</button>
           </div>
 
           <div id="remindersList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;"></div>
@@ -1126,7 +1124,7 @@
     </div>
   </div>
 
-  <!-- Fixed Bottom Navigation Bar (3 Tabs: Scan, History, Settings) -->
+  <!-- Fixed Bottom Navigation Bar -->
   <nav class="bottom-nav" id="bottomNav">
     <div class="bottom-nav-inner">
       <button class="nav-item active" id="navScanBtn" onclick="switchBottomTab('scan')">
@@ -1154,7 +1152,6 @@
       OAuthProvider,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      updateProfile,
       RecaptchaVerifier,
       signInWithPhoneNumber,
       signOut
@@ -1191,7 +1188,7 @@
       fbDb = getFirestore(app);
     }
 
-    const DEFAULT_API_KEY = "AIzaSyAG7nlIkKGV6_mj6qzZhA6mMmHx4A1qBxo";
+    const DEFAULT_API_KEY = "";
     const PREFERRED_EDGE_VOICES = {
       'te-IN': ['Shruti', 'Mohan'],
       'hi-IN': ['Swara', 'Madhur'],
@@ -1199,30 +1196,81 @@
       'ta-IN': ['Pallavi', 'Valluvar']
     };
 
+    const LANG_LABELS = {
+      'te-IN': 'తెలుగు',
+      'hi-IN': 'हिन्दी',
+      'en-IN': 'English',
+      'ta-IN': 'தமிழ்'
+    };
+
     const UI_TEXT = {
       'te-IN': {
         scanBtn: '📷 ఫోటో తీయండి / అప్‌లోడ్ చేయండి',
         placeholder: 'మందులు, ప్రిస్క్రిప్షన్, బిల్లు లేదా ఏదైనా ఫారమ్ ఫోటో తీయండి.',
         reading: 'చదువుతోంది...',
-        askPlaceholder: 'సందేహం అడగండి...'
+        askPlaceholder: 'సందేహం అడగండి...',
+        listenBtn: '🔊 వినండి',
+        remindBtn: '⏰ రిమైండర్',
+        stopBtn: 'ఆపు',
+        remHeading: 'మందులు / డాక్యుమెంట్ రిమైండర్ సెట్ చేయండి',
+        remPlaceholder: 'ఉదా: భోజనం తర్వాత మాత్ర వేసుకోండి',
+        remTime: 'సమయం (Time)',
+        remRepeat: 'పునరావృతం (Repeat)',
+        remLang: 'రిమైండర్ భాష (Voice Language)',
+        remSave: 'రిమైండర్ సేవ్ చేయండి',
+        remAlertPrefix: 'సమ్భాష రిమైండర్',
+        remTestSample: 'మీ మందులు వేసుకునే సమయం అయింది.'
       },
       'hi-IN': {
         scanBtn: '📷 फोटो लें / अपलोड करें',
         placeholder: 'दवा, पर्चा, बिल या कोई भी फॉर्म स्कैन करें।',
         reading: 'पढ़ रहा है...',
-        askPlaceholder: 'कोई सवाल पूछें...'
+        askPlaceholder: 'कोई सवाल पूछें...',
+        listenBtn: '🔊 सुनें',
+        remindBtn: '⏰ रिमाइंडर',
+        stopBtn: 'रुकें',
+        remHeading: 'दवा / दस्तावेज़ रिमाइंडर सेट करें',
+        remPlaceholder: 'उदा: खाना खाने के बाद गोली लें',
+        remTime: 'समय (Time)',
+        remRepeat: 'दोहराव (Repeat)',
+        remLang: 'रिमाइंडर की भाषा',
+        remSave: 'रिमाइंडर सेव करें',
+        remAlertPrefix: 'सम्भाषा रिमाइंडर',
+        remTestSample: 'आपकी दवा लेने का समय हो गया है।'
       },
       'en-IN': {
         scanBtn: '📷 Scan / Upload Photo',
         placeholder: 'Upload a medicine strip, prescription, bill, or official form.',
         reading: 'Reading...',
-        askPlaceholder: 'Ask a follow-up question...'
+        askPlaceholder: 'Ask a follow-up question...',
+        listenBtn: '🔊 Listen',
+        remindBtn: '⏰ Remind',
+        stopBtn: 'Stop',
+        remHeading: 'Set Medicine / Document Reminder',
+        remPlaceholder: 'e.g., Take tablet after lunch / Pay bill',
+        remTime: 'Time',
+        remRepeat: 'Repeat',
+        remLang: 'Reminder Voice Language',
+        remSave: 'Save Reminder',
+        remAlertPrefix: 'Sambhasha Reminder',
+        remTestSample: 'Time to take your scheduled medicine.'
       },
       'ta-IN': {
         scanBtn: '📷 புகைப்படம் எடுக்கவும் / பதிவேற்றவும்',
         placeholder: 'மருந்து, மருந்துச்சீட்டு, பில் அல்லது படிவத்தை ஸ்கேன் செய்யவும்.',
         reading: 'படிக்கிறது...',
-        askPlaceholder: 'கேள்வி கேளுங்கள்...'
+        askPlaceholder: 'கேள்வி கேளுங்கள்...',
+        listenBtn: '🔊 கேளுங்கள்',
+        remindBtn: '⏰ நினைவூட்டல்',
+        stopBtn: 'நிறுத்து',
+        remHeading: 'மருந்து / ஆவண நினைவூட்டல் அமைக்கவும்',
+        remPlaceholder: 'எ.கா: உணவுக்குப் பின் மாத்திரை எடுக்கவும்',
+        remTime: 'நேரம் (Time)',
+        remRepeat: 'மீண்டும் (Repeat)',
+        remLang: 'நினைவூட்டல் மொழி',
+        remSave: 'நினைவூட்டலை சேமிக்கவும்',
+        remAlertPrefix: 'சம்பாஷா நினைவூட்டல்',
+        remTestSample: 'உங்கள் மருந்து எடுத்துக்கொள்ளும் நேரம் வந்துவிட்டது.'
       }
     };
 
@@ -1308,7 +1356,6 @@
         return;
       }
 
-      // Show Profile Setup screen on first sign-in / sign-up
       pendingUser = { ...baseUser, isGuest };
       document.getElementById('authView').style.display = 'none';
       document.getElementById('profileSetupView').style.display = 'flex';
@@ -1361,7 +1408,6 @@
       document.getElementById('bottomNav').style.display = 'flex';
       document.getElementById('currentUserLabel').textContent = user.name || user.displayName || 'Guest';
 
-      // Set personalized invite link
       const refCode = encodeURIComponent((user.name || 'friend').toLowerCase().replace(/\s+/g, ''));
       document.getElementById('inviteLinkBox').value = `${window.location.origin}${window.location.pathname}?ref=${refCode}`;
 
@@ -1379,6 +1425,7 @@
       document.getElementById('editEmail').value = currentUser.email || '';
       document.getElementById('editReferral').value = currentUser.referral || 'Friend / WhatsApp Invite';
       document.getElementById('prefLangSelect').value = selectedLangCode;
+      document.getElementById('settingsRemLang').value = selectedLangCode;
       document.getElementById('prefTimeFormat').value = getTimeFormat();
       document.getElementById('notifToggle').checked = localStorage.getItem('sambhasha_notif_enabled') !== 'false';
       document.getElementById('voiceAlarmToggle').checked = localStorage.getItem('sambhasha_voice_alarm') !== 'false';
@@ -1650,7 +1697,7 @@
       }
     };
 
-    // ==================== MEDICINE & DOCUMENT REMINDERS ====================
+    // ==================== MULTILINGUAL MEDICINE & DOCUMENT REMINDERS ====================
     function getRemindersKey() {
       return currentUser ? `sambhasha_reminders_${currentUser.uid}` : 'sambhasha_reminders_guest_user';
     }
@@ -1659,8 +1706,11 @@
       const panel = document.getElementById('reminderPanel');
       const hidden = panel.style.display === 'none' || !panel.style.display;
       panel.style.display = hidden ? 'flex' : 'none';
-      if (hidden && lastSpokenText) {
-        document.getElementById('reminderTitleInput').value = lastSpokenText.slice(0, 70);
+      if (hidden) {
+        document.getElementById('reminderLangInput').value = selectedLangCode;
+        if (lastSpokenText) {
+          document.getElementById('reminderTitleInput').value = lastSpokenText.slice(0, 75);
+        }
       }
     };
 
@@ -1672,7 +1722,7 @@
       }
     };
 
-    async function addReminderRecord(title, time24, repeat) {
+    async function addReminderRecord(title, time24, repeat, langCode) {
       if (!title || !time24) return;
       if ('Notification' in window && Notification.permission === 'default') {
         try { await Notification.requestPermission(); } catch (e) {}
@@ -1684,7 +1734,7 @@
         title,
         time24,
         repeat,
-        langCode: selectedLangCode,
+        langCode: langCode || selectedLangCode,
         active: true
       });
       localStorage.setItem(getRemindersKey(), JSON.stringify(list));
@@ -1695,20 +1745,22 @@
       const title = document.getElementById('reminderTitleInput').value.trim() || 'Medicine / Document Reminder';
       const time24 = document.getElementById('reminderTimeInput').value;
       const repeat = document.getElementById('reminderRepeatInput').value;
-      await addReminderRecord(title, time24, repeat);
+      const langCode = document.getElementById('reminderLangInput').value;
+      await addReminderRecord(title, time24, repeat, langCode);
       document.getElementById('reminderPanel').style.display = 'none';
-      alert(`Reminder set for ${format24ToUserPref(time24)} (${repeat})`);
+      alert(`Reminder set for ${format24ToUserPref(time24)} (${LANG_LABELS[langCode] || langCode})`);
     };
 
     window.addReminderFromSettings = async function () {
       const title = document.getElementById('settingsRemTitle').value.trim();
       const time24 = document.getElementById('settingsRemTime').value;
       const repeat = document.getElementById('settingsRemRepeat').value;
+      const langCode = document.getElementById('settingsRemLang').value;
       if (!title) {
         alert('Please enter a medicine or document name.');
         return;
       }
-      await addReminderRecord(title, time24, repeat);
+      await addReminderRecord(title, time24, repeat, langCode);
       document.getElementById('settingsRemTitle').value = '';
     };
 
@@ -1729,12 +1781,13 @@
 
       container.innerHTML = '';
       list.forEach(rem => {
+        const langBadge = LANG_LABELS[rem.langCode] || 'English';
         const div = document.createElement('div');
         div.className = 'reminder-item';
         div.innerHTML = `
           <div style="min-width: 0; flex: 1;">
             <div style="font-size: 0.9rem; font-weight: 600; color: var(--text);">${escapeHtml(rem.title)}</div>
-            <div style="font-size: 0.78rem; color: var(--primary); font-weight: 600;">⏰ ${format24ToUserPref(rem.time24)} • ${rem.repeat}</div>
+            <div style="font-size: 0.78rem; color: var(--primary); font-weight: 600;">⏰ ${format24ToUserPref(rem.time24)} • ${rem.repeat} • ${langBadge}</div>
           </div>
           <button class="mini-btn del" onclick="deleteReminder('${rem.id}')">Remove</button>
         `;
@@ -1743,22 +1796,27 @@
     }
 
     function triggerReminderAlert(title, langCode) {
+      const targetLang = langCode || selectedLangCode;
+      const t = UI_TEXT[targetLang] || UI_TEXT['en-IN'];
+      const spokenLine = `${t.remAlertPrefix}: ${title}`;
+
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Sambhasha Reminder', { body: title });
+        new Notification(t.remAlertPrefix, { body: title });
       }
       const speakAlarm = localStorage.getItem('sambhasha_voice_alarm') !== 'false';
       if (speakAlarm) {
-        speakWithEdgeVoice(`Reminder: ${title}`, langCode || selectedLangCode);
+        speakWithEdgeVoice(spokenLine, targetLang);
       } else {
-        alert(`⏰ Sambhasha Reminder:\n${title}`);
+        alert(`⏰ ${spokenLine}`);
       }
     }
 
     window.testReminderNotification = function () {
-      triggerReminderAlert('Time to take your scheduled medicine.', selectedLangCode);
+      const testLang = document.getElementById('settingsRemLang')?.value || selectedLangCode;
+      const t = UI_TEXT[testLang] || UI_TEXT['en-IN'];
+      triggerReminderAlert(t.remTestSample, testLang);
     };
 
-    // Background scheduler checks every 20 seconds for due reminders
     setInterval(() => {
       if (!currentUser) return;
       const enabled = localStorage.getItem('sambhasha_notif_enabled') !== 'false';
@@ -1794,7 +1852,7 @@
       }
     }, 20000);
 
-    // ==================== PER-USER HISTORY (GPAY / PHONEPE STYLE) ====================
+    // ==================== PER-USER HISTORY ====================
     function getLocalHistoryKey() {
       return currentUser ? `sambhasha_history_${currentUser.uid}` : 'sambhasha_history_guest_user';
     }
@@ -2017,6 +2075,8 @@
       selectedLangCode = btn.getAttribute('data-lang');
       selectedLangName = btn.getAttribute('data-name');
       document.getElementById('prefLangSelect').value = selectedLangCode;
+      document.getElementById('reminderLangInput').value = selectedLangCode;
+      document.getElementById('settingsRemLang').value = selectedLangCode;
 
       stopSpeech();
       populateEdgeVoices();
@@ -2024,6 +2084,15 @@
       const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
       document.getElementById('scanBtn').textContent = labels.scanBtn;
       document.getElementById('questionInput').placeholder = labels.askPlaceholder;
+      document.getElementById('listenBtn').textContent = labels.listenBtn;
+      document.getElementById('remindBtn').textContent = labels.remindBtn;
+      document.getElementById('stopBtn').textContent = labels.stopBtn;
+      document.getElementById('remDrawerHeading').textContent = labels.remHeading;
+      document.getElementById('reminderTitleInput').placeholder = labels.remPlaceholder;
+      document.getElementById('remTimeLabel').textContent = labels.remTime;
+      document.getElementById('remRepeatLabel').textContent = labels.remRepeat;
+      document.getElementById('remLangLabel').textContent = labels.remLang;
+      document.getElementById('remSaveBtn').textContent = labels.remSave;
 
       const outputBox = document.getElementById('outputBox');
       if (!currentBase64) {
@@ -2138,6 +2207,7 @@
     async function analyzeCurrentImage(fileName = 'Document Scan') {
       const apiKey = getApiKey();
       if (!apiKey) {
+        alert('Please paste and save your Gemini Vision API Key in Settings first.');
         switchBottomTab('settings');
         return;
       }
@@ -2184,7 +2254,12 @@ Do NOT use bullet points, headings, or long paragraphs. Write ONLY 2 to 3 short,
     window.askFollowUp = async function () {
       const apiKey = getApiKey();
       const question = document.getElementById('questionInput').value.trim();
-      if (!apiKey || !question) return;
+      if (!apiKey) {
+        alert('Please paste and save your Gemini Vision API Key in Settings first.');
+        switchBottomTab('settings');
+        return;
+      }
+      if (!question) return;
 
       const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
       const outputBox = document.getElementById('outputBox');
