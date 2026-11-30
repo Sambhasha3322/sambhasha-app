@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sambhasha</title>
+  <!-- Tesseract.js v5 Browser WebAssembly OCR (Zero API Keys Required) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -398,6 +400,33 @@
       cursor: not-allowed;
     }
 
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .preview-wrap {
       display: none;
       flex-direction: column;
@@ -414,7 +443,7 @@
     }
 
     .result-text {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       line-height: 1.65;
       color: var(--text);
       min-height: 90px;
@@ -889,6 +918,13 @@
             📷 ఫోటో తీయండి / అప్‌లోడ్ చేయండి
           </button>
 
+          <div class="progress-wrap" id="ocrProgressWrap">
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="ocrProgressBar"></div>
+            </div>
+            <div class="progress-label" id="ocrProgressText">Initializing OCR...</div>
+          </div>
+
           <div class="preview-wrap" id="previewWrap">
             <img id="previewImg" alt="Scanned document or item" />
           </div>
@@ -933,7 +969,7 @@
 
           <!-- Share Scanned Explanation Strip -->
           <div id="shareSection" style="display: none; flex-direction: column; gap: 6px;">
-            <div class="field-label">Share Explanation</div>
+            <div class="field-label">Share Scanned Text</div>
             <div class="share-strip">
               <button class="share-chip wa" onclick="shareExplanation('whatsapp')">WhatsApp</button>
               <button class="share-chip" onclick="shareExplanation('email')">Email</button>
@@ -944,13 +980,13 @@
 
           <div class="ask-row">
             <button class="small-btn" id="micBtn" onclick="toggleVoiceInput()" title="Speak question">🎤</button>
-            <input type="text" id="questionInput" placeholder="సందేహం అడగండి..." />
-            <button class="small-btn" onclick="askFollowUp()">Ask</button>
+            <input type="text" id="questionInput" placeholder="పదం వెతకండి (ఉదా: expiry, amount, name)..." />
+            <button class="small-btn" onclick="askFollowUp()">Find</button>
           </div>
         </div>
 
         <div class="disclaimer">
-          Reads printed & handwritten documents for accessibility support. Confirm medical dosage with a doctor.
+          100% offline browser OCR powered by Tesseract.js. Confirm medical dosage with a doctor.
         </div>
       </div>
 
@@ -1165,12 +1201,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-    // Points to your Vercel serverless endpoint (or relative /api/gemini when hosted on Vercel)
-    // After deploying to Vercel, paste your Vercel URL here, e.g., "https://sambhasha3322.vercel.app/api/gemini"
-    const PROXY_ENDPOINT = window.location.hostname.includes('vercel.app')
-      ? '/api/gemini'
-      : 'https://sambhasha3322.vercel.app/api/gemini';
-
     const FIREBASE_CONFIG = {
       apiKey: "YOUR_FIREBASE_API_KEY",
       authDomain: "YOUR_PROJECT.firebaseapp.com",
@@ -1191,6 +1221,14 @@
       fbDb = getFirestore(app);
     }
 
+    // Tesseract.js language packs (combines English + local script for Indian bills, medicines & forms)
+    const TESSERACT_LANGS = {
+      'te-IN': 'eng+tel',
+      'hi-IN': 'eng+hin',
+      'en-IN': 'eng',
+      'ta-IN': 'eng+tam'
+    };
+
     const PREFERRED_EDGE_VOICES = {
       'te-IN': ['Shruti', 'Mohan'],
       'hi-IN': ['Swara', 'Madhur'],
@@ -1209,8 +1247,8 @@
       'te-IN': {
         scanBtn: '📷 ఫోటో తీయండి / అప్‌లోడ్ చేయండి',
         placeholder: 'మందులు, ప్రిస్క్రిప్షన్, బిల్లు లేదా ఏదైనా ఫారమ్ ఫోటో తీయండి.',
-        reading: 'చదువుతోంది...',
-        askPlaceholder: 'సందేహం అడగండి...',
+        reading: 'ఫోటో నుండి అక్షరాలు చదువుతోంది...',
+        askPlaceholder: 'పదం వెతకండి (ఉదా: expiry, amount, name)...',
         listenBtn: '🔊 వినండి',
         remindBtn: '⏰ రిమైండర్',
         stopBtn: 'ఆపు',
@@ -1226,8 +1264,8 @@
       'hi-IN': {
         scanBtn: '📷 फोटो लें / अपलोड करें',
         placeholder: 'दवा, पर्चा, बिल या कोई भी फॉर्म स्कैन करें।',
-        reading: 'पढ़ रहा है...',
-        askPlaceholder: 'कोई सवाल पूछें...',
+        reading: 'फोटो से अक्षर पढ़ रहा है...',
+        askPlaceholder: 'शब्द खोजें (जैसे: expiry, amount, name)...',
         listenBtn: '🔊 सुनें',
         remindBtn: '⏰ रिमाइंडर',
         stopBtn: 'रुकें',
@@ -1243,8 +1281,8 @@
       'en-IN': {
         scanBtn: '📷 Scan / Upload Photo',
         placeholder: 'Upload a medicine strip, prescription, bill, or official form.',
-        reading: 'Reading...',
-        askPlaceholder: 'Ask a follow-up question...',
+        reading: 'Reading text from image...',
+        askPlaceholder: 'Search text (e.g., expiry, amount, name)...',
         listenBtn: '🔊 Listen',
         remindBtn: '⏰ Remind',
         stopBtn: 'Stop',
@@ -1260,8 +1298,8 @@
       'ta-IN': {
         scanBtn: '📷 புகைப்படம் எடுக்கவும் / பதிவேற்றவும்',
         placeholder: 'மருந்து, மருந்துச்சீட்டு, பில் அல்லது படிவத்தை ஸ்கேன் செய்யவும்.',
-        reading: 'படிக்கிறது...',
-        askPlaceholder: 'கேள்வி கேளுங்கள்...',
+        reading: 'படத்திலிருந்து எழுத்துக்களைப் படிக்கிறது...',
+        askPlaceholder: 'வார்த்தையைத் தேடுங்கள் (உதா: expiry, amount)...',
         listenBtn: '🔊 கேளுங்கள்',
         remindBtn: '⏰ நினைவூட்டல்',
         stopBtn: 'நிறுத்து',
@@ -1282,8 +1320,8 @@
     let authMode = 'login';
     let selectedLangCode = 'te-IN';
     let selectedLangName = 'Telugu';
-    let currentBase64 = null;
-    let currentMimeType = 'image/jpeg';
+    let currentImageDataUrl = null;
+    let lastExtractedText = '';
     let lastSpokenText = '';
     let keepAliveTimer = null;
     let lastTriggeredMinute = '';
@@ -1501,7 +1539,8 @@
         try { await signOut(fbAuth); } catch (e) {}
       }
       currentUser = null;
-      currentBase64 = null;
+      currentImageDataUrl = null;
+      lastExtractedText = '';
       lastSpokenText = '';
       localStorage.removeItem('sambhasha_active_user');
       document.getElementById('previewWrap').style.display = 'none';
@@ -1695,7 +1734,7 @@
         }
       } else {
         navigator.clipboard.writeText(shareBody);
-        alert('Explanation copied to clipboard!');
+        alert('Text copied to clipboard!');
       }
     };
 
@@ -1997,7 +2036,7 @@
         .replace(/>/g, '&gt;');
     }
 
-    // ==================== CORE SCANNER & EDGE VOICE ====================
+    // ==================== CORE TESSERACT.JS OCR & EDGE VOICE ====================
     function populateEdgeVoices() {
       const allVoices = window.speechSynthesis.getVoices();
       const selectEl = document.getElementById('voiceSelect');
@@ -2080,7 +2119,7 @@
       document.getElementById('remSaveBtn').textContent = labels.remSave;
 
       const outputBox = document.getElementById('outputBox');
-      if (!currentBase64) {
+      if (!currentImageDataUrl) {
         outputBox.className = 'result-text result-placeholder';
         outputBox.textContent = labels.placeholder;
       } else {
@@ -2151,6 +2190,7 @@
       statusEl.classList.remove('speaking');
     };
 
+    // Preprocess image (upscale + high-contrast grayscale) for sharper Tesseract.js accuracy
     window.handleImageUpload = function (event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2160,27 +2200,29 @@
         const img = new Image();
         img.onload = function () {
           const canvas = document.createElement('canvas');
-          const MAX_DIM = 1400;
+          const TARGET_MIN = 1200;
+          const MAX_DIM = 2200;
           let width = img.width;
           let height = img.height;
 
-          if (width > height && width > MAX_DIM) {
-            height *= MAX_DIM / width;
-            width = MAX_DIM;
-          } else if (height > MAX_DIM) {
-            width *= MAX_DIM / height;
-            height = MAX_DIM;
+          if (Math.max(width, height) < TARGET_MIN) {
+            const scale = TARGET_MIN / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          } else if (Math.max(width, height) > MAX_DIM) {
+            const scale = MAX_DIM / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
           }
 
           canvas.width = width;
           canvas.height = height;
-          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const ctx = canvas.getContext('2d');
+          ctx.filter = 'grayscale(100%) contrast(135%)';
+          ctx.drawImage(img, 0, 0, width, height);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          currentMimeType = 'image/jpeg';
-          currentBase64 = dataUrl.split(',')[1];
-
-          document.getElementById('previewImg').src = dataUrl;
+          currentImageDataUrl = canvas.toDataURL('image/png');
+          document.getElementById('previewImg').src = e.target.result;
           document.getElementById('previewWrap').style.display = 'flex';
           analyzeCurrentImage(file.name);
         };
@@ -2189,132 +2231,115 @@
       reader.readAsDataURL(file);
     };
 
+    function formatExtractedSummary(rawText) {
+      const lines = rawText
+        .split('\n')
+        .map(l => l.replace(/\s+/g, ' ').trim())
+        .filter(l => l.length >= 2);
+
+      if (!lines.length) {
+        return 'No clear text detected. Please hold the camera steady in bright light and try again.';
+      }
+
+      const priorityKeywords = /(exp|expiry|mfg|batch|mrp|rs|inr|total|due|amount|tablet|capsule|mg|ml|dose|twice|daily|name|dob|aadhaar|government|india|form)/i;
+      const keyLines = lines.filter(l => priorityKeywords.test(l));
+      const chosen = keyLines.length >= 2 ? keyLines.slice(0, 6) : lines.slice(0, 6);
+      return chosen.join('\n');
+    }
+
     async function analyzeCurrentImage(fileName = 'Document Scan') {
-      if (!currentBase64) return;
+      if (!currentImageDataUrl) return;
 
       const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
       const outputBox = document.getElementById('outputBox');
       const scanBtn = document.getElementById('scanBtn');
+      const progressWrap = document.getElementById('ocrProgressWrap');
+      const progressBar = document.getElementById('ocrProgressBar');
+      const progressText = document.getElementById('ocrProgressText');
 
       scanBtn.disabled = true;
+      progressWrap.style.display = 'flex';
+      progressBar.style.width = '10%';
+      progressText.textContent = labels.reading;
       outputBox.className = 'result-text result-placeholder';
       outputBox.textContent = labels.reading;
       stopSpeech();
 
-      const prompt = `You are Sambhasha, a concise voice accessibility assistant. Examine this image carefully—it could be a medicine strip, doctor's prescription, utility bill, official/government form, bank notice, receipt, or product label.
-
-Respond ONLY in natural, simple ${selectedLangName} (using native ${selectedLangName} script).
-Do NOT use bullet points, headings, or long paragraphs. Write ONLY 2 to 3 short, direct spoken sentences summarizing what this document/item is and the most important details:
-- If it is a medicine or prescription: state the medicine name, what it is for, when/how to take it, and the expiry date.
-- If it is a bill or receipt: state what the bill is for, the total amount due, and the due date.
-- If it is an official form, letter, or notice: state what the document is about, any required action or deadline, and key names/numbers.
-- For any other item: state what it is and its key printed information clearly.`;
+      const tessLang = TESSERACT_LANGS[selectedLangCode] || 'eng';
 
       try {
-        const resultText = await callGeminiProxy(prompt, currentBase64, currentMimeType);
+        const worker = await Tesseract.createWorker(tessLang, 1, {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              progressBar.style.width = `${Math.max(15, pct)}%`;
+              progressText.textContent = `Reading (${selectedLangName}): ${pct}%`;
+            } else if (m.status) {
+              progressText.textContent = `Loading ${selectedLangName} OCR model...`;
+            }
+          }
+        });
+
+        const { data: { text } } = await worker.recognize(currentImageDataUrl);
+        await worker.terminate();
+
+        lastExtractedText = (text || '').trim();
+        const summary = formatExtractedSummary(lastExtractedText);
+
         outputBox.className = 'result-text';
-        outputBox.textContent = resultText;
+        outputBox.textContent = summary;
         document.getElementById('shareSection').style.display = 'flex';
-        speakWithEdgeVoice(resultText);
+        speakWithEdgeVoice(summary);
 
         await saveToUserHistory({
           type: 'Scan',
           title: fileName || 'Scanned Document',
-          response: resultText
+          response: summary
         });
       } catch (err) {
         outputBox.className = 'result-text';
-        outputBox.textContent = `Error: ${err.message}`;
+        outputBox.textContent = `OCR Error: ${err.message || 'Could not process image.'}`;
       } finally {
         scanBtn.disabled = false;
+        progressWrap.style.display = 'none';
       }
     }
 
     window.askFollowUp = async function () {
-      const question = document.getElementById('questionInput').value.trim();
-      if (!question) return;
+      const queryStr = document.getElementById('questionInput').value.trim();
+      if (!queryStr) return;
 
-      const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
       const outputBox = document.getElementById('outputBox');
-      outputBox.className = 'result-text result-placeholder';
-      outputBox.textContent = labels.reading;
       stopSpeech();
 
-      const prompt = `Based ONLY on the uploaded image, answer this question in 1 to 2 short, direct spoken sentences in natural ${selectedLangName} (native script): "${question}"`;
-
-      try {
-        const resultText = await callGeminiProxy(prompt, currentBase64, currentMimeType);
-        outputBox.className = 'result-text';
-        outputBox.textContent = resultText;
-        document.getElementById('shareSection').style.display = 'flex';
-        document.getElementById('questionInput').value = '';
-        speakWithEdgeVoice(resultText);
-
-        await saveToUserHistory({
-          type: 'Question',
-          title: question,
-          response: resultText
-        });
-      } catch (err) {
-        outputBox.className = 'result-text';
-        outputBox.textContent = `Error: ${err.message}`;
+      if (!lastExtractedText) {
+        outputBox.className = 'result-text result-placeholder';
+        outputBox.textContent = 'Please scan or upload a document photo first.';
+        return;
       }
+
+      const keywords = queryStr.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+      const lines = lastExtractedText.split('\n').map(l => l.trim()).filter(Boolean);
+      const matches = lines.filter(line =>
+        keywords.some(kw => line.toLowerCase().includes(kw))
+      );
+
+      const answer = matches.length
+        ? matches.slice(0, 4).join('\n')
+        : `No exact match for "${queryStr}". Full scanned text:\n${lines.slice(0, 8).join('\n')}`;
+
+      outputBox.className = 'result-text';
+      outputBox.textContent = answer;
+      document.getElementById('shareSection').style.display = 'flex';
+      document.getElementById('questionInput').value = '';
+      speakWithEdgeVoice(answer);
+
+      await saveToUserHistory({
+        type: 'Question',
+        title: queryStr,
+        response: answer
+      });
     };
-
-    async function fetchWithTimeout(url, options, timeoutMs) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-    async function callGeminiProxy(promptText, base64Data, mimeType) {
-      const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.0-flash'];
-      const parts = [{ text: promptText }];
-      if (base64Data) {
-        parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
-      }
-
-      const payload = {
-        contents: [{ parts }],
-        generationConfig: { thinkingConfig: { thinkingLevel: "LOW" } }
-      };
-
-      let lastError = null;
-      for (const model of models) {
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          try {
-            const response = await fetchWithTimeout(PROXY_ENDPOINT, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ model, payload })
-            }, 25000);
-
-            const data = await response.json();
-            if (!response.ok) {
-              if ((response.status === 503 || response.status === 429) && attempt === 1) {
-                await sleep(2000);
-                continue;
-              }
-              throw new Error(data.error?.message || `HTTP ${response.status}`);
-            }
-
-            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!reply) throw new Error('Could not read image.');
-            return reply;
-          } catch (err) {
-            lastError = err;
-            break;
-          }
-        }
-      }
-      throw new Error(lastError?.message || 'Please try again.');
-    }
 
     window.toggleVoiceInput = function () {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;

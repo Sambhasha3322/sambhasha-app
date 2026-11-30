@@ -1,4 +1,7 @@
-﻿module.exports = async function handler(req, res) {
+cd C:\Projects\Sambhasha-app
+
+@"
+module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -23,7 +26,7 @@
     const targetModel = allowedModels.includes(model) ? model : 'gemini-3.8-flash';
 
     const googleRes = await fetch(
-      https://generativelanguage.googleapis.com/v1beta/models/:generateContent?key=,
+      `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -37,3 +40,4 @@
     return res.status(500).json({ error: { message: err.message || 'Proxy request failed' } });
   }
 };
+"@ | Out-File -FilePath api\gemini.js -Encoding utf8
