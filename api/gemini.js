@@ -1,20 +1,13 @@
-export default async function handler(req, res) {
+﻿export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: { message: 'Method not allowed' } });
-  }
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: { message: 'Method not allowed' } });
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: { message: 'Server API key not configured.' } });
-  }
+  if (!apiKey) return res.status(500).json({ error: { message: 'Server API key not configured.' } });
 
   try {
     const { model = 'gemini-3.8-flash', payload } = req.body;
@@ -22,7 +15,7 @@ export default async function handler(req, res) {
     const targetModel = allowedModels.includes(model) ? model : 'gemini-3.8-flash';
 
     const googleRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      https://generativelanguage.googleapis.com/v1beta/models/:generateContent?key=,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
