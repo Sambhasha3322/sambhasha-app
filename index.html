@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sambhasha</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-light: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #15803d;
+      --whatsapp: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 16px 92px 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Compact Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .voice-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .voice-pill.speaking {
+      background: #dbeafe;
+      color: var(--primary);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+    }
+
+    /* Clean Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Auth & Profile Onboarding */
+    .auth-header {
+      text-align: center;
+      padding-bottom: 2px;
+    }
+
+    .auth-header h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .auth-header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .guest-btn {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .guest-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .social-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .social-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .social-btn:hover {
+      background: #f8fafc;
+    }
+
+    .social-btn.apple {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .more-auth-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 46px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dark-btn {
+      width: 100%;
+      min-height: 44px;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .whatsapp-btn {
+      width: 100%;
+      min-height: 44px;
+      background: var(--whatsapp);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-msg {
+      font-size: 0.82rem;
+      color: var(--danger);
+      text-align: center;
+      min-height: 16px;
+    }
+
+    .auth-msg.ok {
+      color: var(--success);
+    }
+
+    /* User Strip */
+    .user-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      gap: 8px;
+    }
+
+    .user-info {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .user-info strong {
+      color: var(--text);
+    }
+
+    /* 4 Top Language Tabs */
+    .lang-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 10px 6px;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .scan-btn {
+      width: 100%;
+      min-height: 56px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .scan-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .preview-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-wrap img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+    }
+
+    .result-text {
+      font-size: 1.12rem;
+      line-height: 1.65;
+      color: var(--text);
+      min-height: 90px;
+      white-space: pre-wrap;
+    }
+
+    .result-placeholder {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .audio-bar {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .secondary-btn {
+      flex: 1;
+      height: 42px;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stop-btn {
+      width: 78px;
+      height: 42px;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Share & Reminder Quick Row */
+    .share-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .share-chip {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .share-chip.wa {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #15803d;
+    }
+
+    .ask-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .small-btn {
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Reminder Box */
+    .reminder-panel {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reminder-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      gap: 8px;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* GPay / PhonePe Style History Tab View */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .history-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .history-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lang-tag {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .history-time {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .history-a {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .mini-btn.del {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    /* Fixed Bottom Navigation Bar (3 Tabs: Scan, History, Settings) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: none;
+      justify-content: center;
+      padding: 6px 16px;
+      z-index: 50;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 1.15rem;
+      line-height: 1.2;
+    }
+
+    .nav-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Minimal Top Bar -->
+    <div class="top-bar">
+      <span class="brand">Sambhasha</span>
+      <div class="top-controls" id="appTopControls" style="display: none;">
+        <span class="voice-pill" id="voiceStatus">Ready</span>
+        <button class="icon-btn" onclick="inviteFriendWhatsApp()">Invite Friend</button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. SIGN IN / GUEST VIEW ==================== -->
+    <div class="card" id="authView">
+      <div class="auth-header">
+        <h2>Welcome to Sambhasha</h2>
+        <p>Start as a guest or sign in to save your profile & scan history</p>
+      </div>
+
+      <button class="guest-btn" onclick="continueAsGuest()">
+        👤 Continue as Guest
+      </button>
+
+      <div class="divider">or sign in with account</div>
+
+      <div class="social-stack">
+        <button class="social-btn" onclick="signInWithProvider('google')">
+          <span>G</span> Continue with Google
+        </button>
+        <button class="social-btn apple" onclick="signInWithProvider('apple')">
+          <span></span> Continue with Apple
+        </button>
+      </div>
+
+      <button class="more-auth-toggle" id="moreAuthToggle" onclick="toggleMoreAuth()">
+        Use Phone OTP or Email instead ▾
+      </button>
+
+      <div id="moreAuthSection" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="field-group">
+          <label class="field-label">Phone Number (+91)</label>
+          <div class="ask-row">
+            <input type="tel" id="phoneInput" placeholder="+91 98765 43210" />
+            <button class="small-btn" onclick="sendPhoneOtp()">OTP</button>
+          </div>
+          <div id="recaptcha-container"></div>
+        </div>
+
+        <div class="field-group" id="otpRow" style="display: none;">
+          <div class="ask-row">
+            <input type="text" id="otpInput" maxlength="6" placeholder="Enter 6-digit OTP (123456)" />
+            <button class="small-btn" style="background: var(--primary); color: #fff; border: none;" onclick="verifyPhoneOtp()">Verify</button>
+          </div>
+        </div>
+
+        <div class="divider">or email</div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">Log In</button>
+          <button class="auth-tab" id="tabSignup" onclick="setAuthMode('signup')">Sign Up</button>
+        </div>
+
+        <div class="field-group">
+          <input type="email" id="emailInput" placeholder="Email Address" />
+        </div>
+        <div class="field-group">
+          <input type="password" id="passwordInput" placeholder="Password (min 6 chars)" />
+        </div>
+        <button class="dark-btn" id="emailAuthBtn" onclick="submitEmailAuth()">Log In with Email</button>
+      </div>
+
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+
+    <!-- ==================== 1B. PROFILE DETAILS SETUP VIEW ==================== -->
+    <div class="card" id="profileSetupView" style="display: none;">
+      <div class="auth-header">
+        <h2>Complete Your Profile</h2>
+        <p>Personalize Sambhasha for your medical & document reminders</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Full Name *</label>
+        <input type="text" id="setupName" placeholder="Enter your full name" />
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label class="field-label">Date of Birth</label>
+          <input type="date" id="setupDob" onchange="autoCalculateAge('setupDob', 'setupAge')" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Age</label>
+          <input type="number" id="setupAge" min="1" max="120" placeholder="e.g., 28" />
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label class="field-label">Gender</label>
+          <select id="setupGender">
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Non-binary">Non-binary</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Email ID</label>
+          <input type="email" id="setupEmail" placeholder="you@example.com" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Where did you get this app? (Reference)</label>
+        <select id="setupReferral">
+          <option value="Friend / WhatsApp Invite">Friend / WhatsApp Invite</option>
+          <option value="Hospital / Doctor / Pharmacy">Hospital / Doctor / Pharmacy</option>
+          <option value="Instagram / Social Media">Instagram / Social Media</option>
+          <option value="Google Search / App Store">Google Search / App Store</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <button class="primary-btn" onclick="completeProfileSetup()">Save & Continue</button>
+      <button class="more-auth-toggle" id="skipSetupBtn" onclick="skipProfileSetup()">Skip for now (Guest)</button>
+    </div>
+
+    <!-- ==================== 2. MAIN APP VIEW ==================== -->
+    <div id="mainAppView" style="display: none; flex-direction: column; gap: 14px;">
+      <!-- Signed-in / Guest User Strip -->
+      <div class="user-strip">
+        <div class="user-info">Hi, <strong id="currentUserLabel">Guest</strong></div>
+        <div style="display: flex; gap: 6px;">
+          <button class="icon-btn" onclick="switchBottomTab('settings')">Profile</button>
+          <button class="icon-btn" onclick="logoutUser()">Exit</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: SCAN & ASK VIEW -->
+      <div id="scanTabSection" style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- 4 Language Tabs at Top -->
+        <div class="lang-tabs">
+          <button class="tab-btn active" data-lang="te-IN" data-name="Telugu" onclick="selectLanguage(this)">తెలుగు</button>
+          <button class="tab-btn" data-lang="hi-IN" data-name="Hindi" onclick="selectLanguage(this)">हिन्दी</button>
+          <button class="tab-btn" data-lang="en-IN" data-name="English" onclick="selectLanguage(this)">English</button>
+          <button class="tab-btn" data-lang="ta-IN" data-name="Tamil" onclick="selectLanguage(this)">தமிழ்</button>
+        </div>
+
+        <!-- Main Scan & Result Card -->
+        <div class="card">
+          <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;" onchange="handleImageUpload(event)" />
+          <button class="scan-btn" id="scanBtn" onclick="document.getElementById('imageInput').click()">
+            📷 ఫోటో తీయండి / అప్‌లోడ్ చేయండి
+          </button>
+
+          <div class="preview-wrap" id="previewWrap">
+            <img id="previewImg" alt="Scanned document or item" />
+          </div>
+
+          <div class="result-text result-placeholder" id="outputBox">మందులు, ప్రిస్క్రిప్షన్, బిల్లు లేదా ఏదైనా ఫారమ్ ఫోటో తీయండి.</div>
+
+          <!-- Audio + Set Reminder Row -->
+          <div class="audio-bar">
+            <button class="secondary-btn" onclick="replaySpeech()">🔊 Listen</button>
+            <button class="secondary-btn" onclick="toggleReminderBox()">⏰ Remind</button>
+            <button class="stop-btn" onclick="stopSpeech()">Stop</button>
+          </div>
+
+          <!-- Quick Reminder Drawer -->
+          <div class="reminder-panel" id="reminderPanel">
+            <div class="field-label" style="color: var(--primary);">Set Medicine / Document Reminder</div>
+            <input type="text" id="reminderTitleInput" placeholder="e.g., Take tablet after lunch / Pay electricity bill" />
+            <div class="two-col">
+              <div class="field-group">
+                <label class="field-label">Time</label>
+                <input type="time" id="reminderTimeInput" value="09:00" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Repeat</label>
+                <select id="reminderRepeatInput">
+                  <option value="Daily">Daily</option>
+                  <option value="Once">Once</option>
+                  <option value="Morning & Night">Morning & Night</option>
+                </select>
+              </div>
+            </div>
+            <button class="primary-btn" style="min-height: 40px;" onclick="saveReminderFromScan()">Save Reminder</button>
+          </div>
+
+          <!-- Share Scanned Explanation Strip -->
+          <div id="shareSection" style="display: none; flex-direction: column; gap: 6px;">
+            <div class="field-label">Share Explanation</div>
+            <div class="share-strip">
+              <button class="share-chip wa" onclick="shareExplanation('whatsapp')">WhatsApp</button>
+              <button class="share-chip" onclick="shareExplanation('email')">Email</button>
+              <button class="share-chip" onclick="shareExplanation('native')">More Apps</button>
+              <button class="share-chip" onclick="shareExplanation('copy')">Copy</button>
+            </div>
+          </div>
+
+          <div class="ask-row">
+            <button class="small-btn" id="micBtn" onclick="toggleVoiceInput()" title="Speak question">🎤</button>
+            <input type="text" id="questionInput" placeholder="సందేహం అడగండి..." />
+            <button class="small-btn" onclick="askFollowUp()">Ask</button>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          Reads printed & handwritten documents for accessibility support. Confirm medical dosage with a doctor.
+        </div>
+      </div>
+
+      <!-- TAB 2: HISTORY VIEW (GPay / PhonePe Style) -->
+      <div id="historyTabSection" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="history-header">
+          <h3>Scan & Query History</h3>
+          <button class="mini-btn del" onclick="clearUserHistory()">Clear All</button>
+        </div>
+
+        <input type="text" id="historySearchInput" placeholder="Search past scans or answers..." oninput="filterHistoryList()" />
+
+        <div class="history-list" id="historyList">
+          <div class="card" style="color: var(--muted); font-size: 0.92rem; text-align: center;">
+            No scans or queries yet.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SETTINGS, PROFILE, REMINDERS & INVITE -->
+      <div id="settingsTabSection" style="display: none; flex-direction: column; gap: 14px;">
+        <!-- Invite a Friend Card -->
+        <div class="card">
+          <div class="section-title">Invite a Friend</div>
+          <p style="font-size: 0.86rem; color: var(--muted);">
+            Share Sambhasha with family or elders so they can read medicines, prescriptions, and bills easily by voice.
+          </p>
+          <div class="ask-row">
+            <input type="text" id="inviteLinkBox" readonly value="https://sambhasha.app/invite" />
+            <button class="small-btn" onclick="copyInviteLink()">Copy</button>
+          </div>
+          <div class="two-col">
+            <button class="whatsapp-btn" onclick="inviteFriendWhatsApp()">Share on WhatsApp</button>
+            <button class="secondary-btn" style="height: 44px;" onclick="inviteFriendNative()">More Apps</button>
+          </div>
+        </div>
+
+        <!-- Personal Profile Details Card -->
+        <div class="card">
+          <div class="section-title">Personal Information</div>
+          <div class="field-group">
+            <label class="field-label">Full Name</label>
+            <input type="text" id="editName" placeholder="Your name" />
+          </div>
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label">Date of Birth</label>
+              <input type="date" id="editDob" onchange="autoCalculateAge('editDob', 'editAge')" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Age</label>
+              <input type="number" id="editAge" min="1" max="120" placeholder="Age" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label">Gender</label>
+              <select id="editGender">
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Email ID</label>
+              <input type="email" id="editEmail" placeholder="you@example.com" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Referral Source (Where did you get this app?)</label>
+            <select id="editReferral">
+              <option value="Friend / WhatsApp Invite">Friend / WhatsApp Invite</option>
+              <option value="Hospital / Doctor / Pharmacy">Hospital / Doctor / Pharmacy</option>
+              <option value="Instagram / Social Media">Instagram / Social Media</option>
+              <option value="Google Search / App Store">Google Search / App Store</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <button class="primary-btn" onclick="saveProfileChanges()">Update Profile</button>
+        </div>
+
+        <!-- App Preferences & Time Format -->
+        <div class="card">
+          <div class="section-title">App Preferences</div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label">Default Language</label>
+              <select id="prefLangSelect" onchange="changeLanguageFromSettings(this.value)">
+                <option value="te-IN">తెలుగు (Telugu)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="ta-IN">தமிழ் (Tamil)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Time Format</label>
+              <select id="prefTimeFormat" onchange="savePreferences()">
+                <option value="12h">12-Hour (AM/PM)</option>
+                <option value="24h">24-Hour (14:30)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Edge Neural Voice</label>
+            <select id="voiceSelect"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Gemini Vision API Key</label>
+            <div class="ask-row">
+              <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key (AIza...)" />
+              <button class="small-btn" onclick="saveApiKey()">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification & Medicine Reminders Card -->
+        <div class="card">
+          <div class="section-title">Notifications & Medicine Reminders</div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-size: 0.92rem; font-weight: 600;">Enable Reminders & Alerts</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Browser notification + voice alert at scheduled time</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notifToggle" onchange="toggleNotificationsPreference()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-size: 0.92rem; font-weight: 600;">Speak Reminder Aloud</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Read medicine reminder when alarm triggers</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="voiceAlarmToggle" checked onchange="savePreferences()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Add Manual Reminder -->
+          <div class="field-group" style="margin-top: 4px;">
+            <label class="field-label">Add New Reminder</label>
+            <input type="text" id="settingsRemTitle" placeholder="Medicine or document name" />
+          </div>
+          <div class="two-col">
+            <input type="time" id="settingsRemTime" value="20:00" />
+            <select id="settingsRemRepeat">
+              <option value="Daily">Daily</option>
+              <option value="Once">Once</option>
+              <option value="Morning & Night">Morning & Night</option>
+            </select>
+          </div>
+          <div class="two-col">
+            <button class="dark-btn" onclick="addReminderFromSettings()">+ Add Reminder</button>
+            <button class="secondary-btn" style="height: 44px;" onclick="testReminderNotification()">Test Alert</button>
+          </div>
+
+          <div id="remindersList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Navigation Bar (3 Tabs: Scan, History, Settings) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" id="navScanBtn" onclick="switchBottomTab('scan')">
+        <span class="nav-icon">📷</span>
+        <span>Scan</span>
+      </button>
+      <button class="nav-item" id="navHistoryBtn" onclick="switchBottomTab('history')">
+        <span class="nav-icon">🕒</span>
+        <span id="navHistoryLabel">History</span>
+      </button>
+      <button class="nav-item" id="navSettingsBtn" onclick="switchBottomTab('settings')">
+        <span class="nav-icon">⚙️</span>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithPopup,
+      GoogleAuthProvider,
+      OAuthProvider,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+
+    const useFirebase = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_FIREBASE_API_KEY";
+    let fbAuth = null;
+    let fbDb = null;
+    let confirmationResult = null;
+
+    if (useFirebase) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      fbAuth = getAuth(app);
+      fbDb = getFirestore(app);
+    }
+
+    // Leave empty before committing to GitHub; enter your key once in Settings > Gemini Vision API Key
+    const DEFAULT_API_KEY = "";
+
+    const PREFERRED_EDGE_VOICES = {
+      'te-IN': ['Shruti', 'Mohan'],
+      'hi-IN': ['Swara', 'Madhur'],
+      'en-IN': ['Neerja', 'Prabhat'],
+      'ta-IN': ['Pallavi', 'Valluvar']
+    };
+
+    const UI_TEXT = {
+      'te-IN': {
+        scanBtn: '📷 ఫోటో తీయండి / అప్‌లోడ్ చేయండి',
+        placeholder: 'మందులు, ప్రిస్క్రిప్షన్, బిల్లు లేదా ఏదైనా ఫారమ్ ఫోటో తీయండి.',
+        reading: 'చదువుతోంది...',
+        askPlaceholder: 'సందేహం అడగండి...'
+      },
+      'hi-IN': {
+        scanBtn: '📷 फोटो लें / अपलोड करें',
+        placeholder: 'दवा, पर्चा, बिल या कोई भी फॉर्म स्कैन करें।',
+        reading: 'पढ़ रहा है...',
+        askPlaceholder: 'कोई सवाल पूछें...'
+      },
+      'en-IN': {
+        scanBtn: '📷 Scan / Upload Photo',
+        placeholder: 'Upload a medicine strip, prescription, bill, or official form.',
+        reading: 'Reading...',
+        askPlaceholder: 'Ask a follow-up question...'
+      },
+      'ta-IN': {
+        scanBtn: '📷 புகைப்படம் எடுக்கவும் / பதிவேற்றவும்',
+        placeholder: 'மருந்து, மருந்துச்சீட்டு, பில் அல்லது படிவத்தை ஸ்கேன் செய்யவும்.',
+        reading: 'படிக்கிறது...',
+        askPlaceholder: 'கேள்வி கேளுங்கள்...'
+      }
+    };
+
+    let currentUser = null;
+    let pendingUser = null;
+    let cachedHistory = [];
+    let authMode = 'login';
+    let selectedLangCode = 'te-IN';
+    let selectedLangName = 'Telugu';
+    let currentBase64 = null;
+    let currentMimeType = 'image/jpeg';
+    let lastSpokenText = '';
+    let keepAliveTimer = null;
+    let lastTriggeredMinute = '';
+
+    // ==================== TIME FORMATTING (12h vs 24h) ====================
+    function getTimeFormat() {
+      return localStorage.getItem('sambhasha_time_format') || '12h';
+    }
+
+    function formatDisplayTime(dateObjOrIso) {
+      const d = dateObjOrIso ? new Date(dateObjOrIso) : new Date();
+      if (isNaN(d.getTime())) return '';
+      const use12 = getTimeFormat() === '12h';
+      return d.toLocaleString([], {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: use12
+      });
+    }
+
+    function format24ToUserPref(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return hhmm;
+      if (getTimeFormat() === '24h') return hhmm;
+      const [hStr, mStr] = hhmm.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
+    // ==================== BOTTOM TAB NAVIGATION ====================
+    window.switchBottomTab = function (tab) {
+      document.getElementById('scanTabSection').style.display = tab === 'scan' ? 'flex' : 'none';
+      document.getElementById('historyTabSection').style.display = tab === 'history' ? 'flex' : 'none';
+      document.getElementById('settingsTabSection').style.display = tab === 'settings' ? 'flex' : 'none';
+
+      document.getElementById('navScanBtn').classList.toggle('active', tab === 'scan');
+      document.getElementById('navHistoryBtn').classList.toggle('active', tab === 'history');
+      document.getElementById('navSettingsBtn').classList.toggle('active', tab === 'settings');
+
+      if (tab === 'history') loadUserHistory();
+      if (tab === 'settings') {
+        populateSettingsForm();
+        renderRemindersList();
+      }
+    };
+
+    // ==================== PROFILE & ONBOARDING ====================
+    window.autoCalculateAge = function (dobId, ageId) {
+      const dobVal = document.getElementById(dobId).value;
+      if (!dobVal) return;
+      const dob = new Date(dobVal);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+      if (age > 0 && age < 130) {
+        document.getElementById(ageId).value = age;
+      }
+    };
+
+    function getProfileStorageKey(uid) {
+      return `sambhasha_profile_${uid}`;
+    }
+
+    function handlePostAuth(baseUser, isGuest = false) {
+      const savedProfile = JSON.parse(localStorage.getItem(getProfileStorageKey(baseUser.uid)) || 'null');
+      if (savedProfile && savedProfile.name) {
+        finalizeLogin({ ...baseUser, ...savedProfile });
+        return;
+      }
+
+      pendingUser = { ...baseUser, isGuest };
+      document.getElementById('authView').style.display = 'none';
+      document.getElementById('profileSetupView').style.display = 'flex';
+      document.getElementById('setupName').value = isGuest ? '' : (baseUser.displayName || '');
+      document.getElementById('setupEmail').value = baseUser.email || '';
+      document.getElementById('skipSetupBtn').style.display = 'block';
+    }
+
+    window.completeProfileSetup = function () {
+      if (!pendingUser) return;
+      const name = document.getElementById('setupName').value.trim() || (pendingUser.isGuest ? 'Guest' : 'User');
+      const profile = {
+        name,
+        displayName: name,
+        dob: document.getElementById('setupDob').value,
+        age: document.getElementById('setupAge').value.trim(),
+        gender: document.getElementById('setupGender').value,
+        email: document.getElementById('setupEmail').value.trim() || pendingUser.email || '',
+        referral: document.getElementById('setupReferral').value
+      };
+
+      localStorage.setItem(getProfileStorageKey(pendingUser.uid), JSON.stringify(profile));
+      const fullUser = { ...pendingUser, ...profile };
+      pendingUser = null;
+      document.getElementById('profileSetupView').style.display = 'none';
+      finalizeLogin(fullUser);
+    };
+
+    window.skipProfileSetup = function () {
+      if (!pendingUser) return;
+      const fallbackName = pendingUser.displayName || 'Guest';
+      const fullUser = {
+        ...pendingUser,
+        name: fallbackName,
+        displayName: fallbackName,
+        referral: 'Direct'
+      };
+      pendingUser = null;
+      document.getElementById('profileSetupView').style.display = 'none';
+      finalizeLogin(fullUser);
+    };
+
+    function finalizeLogin(user) {
+      currentUser = user;
+      localStorage.setItem('sambhasha_active_user', JSON.stringify(user));
+      document.getElementById('authView').style.display = 'none';
+      document.getElementById('profileSetupView').style.display = 'none';
+      document.getElementById('mainAppView').style.display = 'flex';
+      document.getElementById('appTopControls').style.display = 'flex';
+      document.getElementById('bottomNav').style.display = 'flex';
+      document.getElementById('currentUserLabel').textContent = user.name || user.displayName || 'Guest';
+
+      const refCode = encodeURIComponent((user.name || 'friend').toLowerCase().replace(/\s+/g, ''));
+      document.getElementById('inviteLinkBox').value = `${window.location.origin}${window.location.pathname}?ref=${refCode}`;
+
+      switchBottomTab('scan');
+      loadUserHistory();
+      renderRemindersList();
+    }
+
+    function populateSettingsForm() {
+      if (!currentUser) return;
+      document.getElementById('editName').value = currentUser.name || currentUser.displayName || '';
+      document.getElementById('editDob').value = currentUser.dob || '';
+      document.getElementById('editAge').value = currentUser.age || '';
+      document.getElementById('editGender').value = currentUser.gender || '';
+      document.getElementById('editEmail').value = currentUser.email || '';
+      document.getElementById('editReferral').value = currentUser.referral || 'Friend / WhatsApp Invite';
+      document.getElementById('prefLangSelect').value = selectedLangCode;
+      document.getElementById('prefTimeFormat').value = getTimeFormat();
+      document.getElementById('notifToggle').checked = localStorage.getItem('sambhasha_notif_enabled') !== 'false';
+      document.getElementById('voiceAlarmToggle').checked = localStorage.getItem('sambhasha_voice_alarm') !== 'false';
+    }
+
+    window.saveProfileChanges = function () {
+      if (!currentUser) return;
+      const updated = {
+        ...currentUser,
+        name: document.getElementById('editName').value.trim() || 'User',
+        displayName: document.getElementById('editName').value.trim() || 'User',
+        dob: document.getElementById('editDob').value,
+        age: document.getElementById('editAge').value.trim(),
+        gender: document.getElementById('editGender').value,
+        email: document.getElementById('editEmail').value.trim(),
+        referral: document.getElementById('editReferral').value
+      };
+      currentUser = updated;
+      localStorage.setItem(getProfileStorageKey(updated.uid), JSON.stringify(updated));
+      localStorage.setItem('sambhasha_active_user', JSON.stringify(updated));
+      document.getElementById('currentUserLabel').textContent = updated.name;
+      alert('Profile details updated!');
+    };
+
+    window.savePreferences = function () {
+      localStorage.setItem('sambhasha_time_format', document.getElementById('prefTimeFormat').value);
+      localStorage.setItem('sambhasha_voice_alarm', document.getElementById('voiceAlarmToggle').checked);
+      loadUserHistory();
+      renderRemindersList();
+    };
+
+    window.changeLanguageFromSettings = function (langCode) {
+      const btn = document.querySelector(`.tab-btn[data-lang="${langCode}"]`);
+      if (btn) selectLanguage(btn);
+    };
+
+    // ==================== AUTHENTICATION & GUEST LOGIN ====================
+    window.continueAsGuest = function () {
+      handlePostAuth({
+        uid: 'guest_user',
+        displayName: 'Guest',
+        email: ''
+      }, true);
+    };
+
+    window.toggleMoreAuth = function () {
+      const sec = document.getElementById('moreAuthSection');
+      const btn = document.getElementById('moreAuthToggle');
+      const hidden = sec.style.display === 'none';
+      sec.style.display = hidden ? 'flex' : 'none';
+      btn.textContent = hidden ? 'Hide Phone / Email options ▴' : 'Use Phone OTP or Email instead ▾';
+    };
+
+    window.setAuthMode = function (mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('emailAuthBtn').textContent = mode === 'login' ? 'Log In with Email' : 'Create Account';
+      setAuthMessage('');
+    };
+
+    function setAuthMessage(msg, isOk = false) {
+      const el = document.getElementById('authMsg');
+      el.textContent = msg;
+      el.className = isOk ? 'auth-msg ok' : 'auth-msg';
+    }
+
+    window.logoutUser = async function () {
+      stopSpeech();
+      if (useFirebase && fbAuth) {
+        try { await signOut(fbAuth); } catch (e) {}
+      }
+      currentUser = null;
+      currentBase64 = null;
+      lastSpokenText = '';
+      localStorage.removeItem('sambhasha_active_user');
+      document.getElementById('previewWrap').style.display = 'none';
+      document.getElementById('shareSection').style.display = 'none';
+      document.getElementById('mainAppView').style.display = 'none';
+      document.getElementById('appTopControls').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+      document.getElementById('authView').style.display = 'flex';
+      setAuthMessage('');
+    };
+
+    window.signInWithProvider = async function (providerName) {
+      setAuthMessage('');
+      if (useFirebase && fbAuth) {
+        try {
+          const provider = providerName === 'google'
+            ? new GoogleAuthProvider()
+            : new OAuthProvider('apple.com');
+          const res = await signInWithPopup(fbAuth, provider);
+          handlePostAuth({
+            uid: res.user.uid,
+            displayName: res.user.displayName || res.user.email,
+            email: res.user.email || ''
+          }, false);
+        } catch (err) {
+          setAuthMessage(err.message);
+        }
+        return;
+      }
+
+      const label = providerName === 'google' ? 'Google' : 'Apple ID';
+      const email = prompt(`Enter your ${label} email address:`);
+      if (!email || !email.includes('@')) {
+        setAuthMessage(`Please enter a valid ${label} email address.`);
+        return;
+      }
+      const cleanEmail = email.trim().toLowerCase();
+      handlePostAuth({
+        uid: `${providerName}_${cleanEmail}`,
+        displayName: cleanEmail.split('@')[0],
+        email: cleanEmail
+      }, false);
+    };
+
+    window.sendPhoneOtp = async function () {
+      let phone = document.getElementById('phoneInput').value.trim();
+      if (!phone) {
+        setAuthMessage('Enter a valid phone number.');
+        return;
+      }
+      if (!phone.startsWith('+')) phone = '+91' + phone.replace(/\s+/g, '');
+
+      if (useFirebase && fbAuth) {
+        try {
+          if (!window.recaptchaVerifier) {
+            window.recaptchaVerifier = new RecaptchaVerifier(fbAuth, 'recaptcha-container', { size: 'invisible' });
+          }
+          confirmationResult = await signInWithPhoneNumber(fbAuth, phone, window.recaptchaVerifier);
+          document.getElementById('otpRow').style.display = 'flex';
+          setAuthMessage(`OTP sent to ${phone}`, true);
+        } catch (err) {
+          setAuthMessage(err.message);
+        }
+        return;
+      }
+
+      document.getElementById('otpRow').style.display = 'flex';
+      setAuthMessage(`Demo OTP sent to ${phone} (enter 123456)`, true);
+    };
+
+    window.verifyPhoneOtp = async function () {
+      const code = document.getElementById('otpInput').value.trim();
+      let phone = document.getElementById('phoneInput').value.trim();
+      if (!phone.startsWith('+')) phone = '+91' + phone.replace(/\s+/g, '');
+
+      if (useFirebase && confirmationResult) {
+        try {
+          const res = await confirmationResult.confirm(code);
+          handlePostAuth({
+            uid: res.user.uid,
+            displayName: res.user.phoneNumber,
+            email: ''
+          }, false);
+        } catch (err) {
+          setAuthMessage('Invalid OTP code.');
+        }
+        return;
+      }
+
+      if (code.length === 6) {
+        handlePostAuth({
+          uid: `phone_${phone}`,
+          displayName: phone,
+          email: ''
+        }, false);
+      } else {
+        setAuthMessage('Enter the 6-digit OTP (e.g., 123456).');
+      }
+    };
+
+    window.submitEmailAuth = async function () {
+      const email = document.getElementById('emailInput').value.trim().toLowerCase();
+      const password = document.getElementById('passwordInput').value;
+
+      if (!email || !email.includes('@')) {
+        setAuthMessage('Please enter a valid email address.');
+        return;
+      }
+      if (password.length < 6) {
+        setAuthMessage('Password must be at least 6 characters.');
+        return;
+      }
+
+      if (useFirebase && fbAuth) {
+        try {
+          if (authMode === 'signup') {
+            const res = await createUserWithEmailAndPassword(fbAuth, email, password);
+            handlePostAuth({ uid: res.user.uid, displayName: email.split('@')[0], email }, false);
+          } else {
+            const res = await signInWithEmailAndPassword(fbAuth, email, password);
+            handlePostAuth({ uid: res.user.uid, displayName: res.user.displayName || email.split('@')[0], email }, false);
+          }
+        } catch (err) {
+          setAuthMessage(err.message);
+        }
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('sambhasha_local_users') || '{}');
+      if (authMode === 'signup') {
+        if (users[email]) {
+          setAuthMessage('Account already exists. Switch to Log In.');
+          return;
+        }
+        users[email] = { password, displayName: email.split('@')[0] };
+        localStorage.setItem('sambhasha_local_users', JSON.stringify(users));
+        handlePostAuth({ uid: `email_${email}`, displayName: users[email].displayName, email }, false);
+      } else {
+        const record = users[email];
+        if (!record || record.password !== password) {
+          setAuthMessage('Invalid email or password. Sign up first if new.');
+          return;
+        }
+        handlePostAuth({ uid: `email_${email}`, displayName: record.displayName, email }, false);
+      }
+    };
+
+    // ==================== INVITE A FRIEND & SHARE EXPLANATION ====================
+    window.inviteFriendWhatsApp = function () {
+      const link = document.getElementById('inviteLinkBox').value;
+      const msg = `Try Sambhasha — a simple multilingual voice assistant to read medicine strips, prescriptions, bills, and forms in Telugu, Hindi, English, and Tamil: ${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.inviteFriendNative = async function () {
+      const link = document.getElementById('inviteLinkBox').value;
+      const msg = `Try Sambhasha — read medicine strips, prescriptions, and bills easily by voice in Telugu, Hindi, English, and Tamil.`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Sambhasha App', text: msg, url: link });
+          return;
+        } catch (e) {}
+      }
+      copyInviteLink();
+    };
+
+    window.copyInviteLink = function () {
+      const link = document.getElementById('inviteLinkBox').value;
+      navigator.clipboard.writeText(link);
+      alert('Invite link copied to clipboard!');
+    };
+
+    window.shareExplanation = async function (channel, customText = null) {
+      const text = customText || lastSpokenText || document.getElementById('outputBox').textContent;
+      if (!text) return;
+
+      const shareBody = `Sambhasha (${selectedLangName}):\n${text}`;
+
+      if (channel === 'whatsapp') {
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareBody)}`, '_blank');
+      } else if (channel === 'email') {
+        window.location.href = `mailto:?subject=${encodeURIComponent('Sambhasha Document Summary')}&body=${encodeURIComponent(shareBody)}`;
+      } else if (channel === 'native') {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Sambhasha Summary', text: shareBody });
+          } catch (e) {}
+        } else {
+          navigator.clipboard.writeText(shareBody);
+          alert('Copied! You can now paste it into Instagram, Messages, or any app.');
+        }
+      } else {
+        navigator.clipboard.writeText(shareBody);
+        alert('Explanation copied to clipboard!');
+      }
+    };
+
+    // ==================== MEDICINE & DOCUMENT REMINDERS ====================
+    function getRemindersKey() {
+      return currentUser ? `sambhasha_reminders_${currentUser.uid}` : 'sambhasha_reminders_guest_user';
+    }
+
+    window.toggleReminderBox = function () {
+      const panel = document.getElementById('reminderPanel');
+      const hidden = panel.style.display === 'none' || !panel.style.display;
+      panel.style.display = hidden ? 'flex' : 'none';
+      if (hidden && lastSpokenText) {
+        document.getElementById('reminderTitleInput').value = lastSpokenText.slice(0, 70);
+      }
+    };
+
+    window.toggleNotificationsPreference = async function () {
+      const enabled = document.getElementById('notifToggle').checked;
+      localStorage.setItem('sambhasha_notif_enabled', enabled);
+      if (enabled && 'Notification' in window && Notification.permission === 'default') {
+        await Notification.requestPermission();
+      }
+    };
+
+    async function addReminderRecord(title, time24, repeat) {
+      if (!title || !time24) return;
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+
+      const list = JSON.parse(localStorage.getItem(getRemindersKey()) || '[]');
+      list.unshift({
+        id: Date.now().toString(),
+        title,
+        time24,
+        repeat,
+        langCode: selectedLangCode,
+        active: true
+      });
+      localStorage.setItem(getRemindersKey(), JSON.stringify(list));
+      renderRemindersList();
+    }
+
+    window.saveReminderFromScan = async function () {
+      const title = document.getElementById('reminderTitleInput').value.trim() || 'Medicine / Document Reminder';
+      const time24 = document.getElementById('reminderTimeInput').value;
+      const repeat = document.getElementById('reminderRepeatInput').value;
+      await addReminderRecord(title, time24, repeat);
+      document.getElementById('reminderPanel').style.display = 'none';
+      alert(`Reminder set for ${format24ToUserPref(time24)} (${repeat})`);
+    };
+
+    window.addReminderFromSettings = async function () {
+      const title = document.getElementById('settingsRemTitle').value.trim();
+      const time24 = document.getElementById('settingsRemTime').value;
+      const repeat = document.getElementById('settingsRemRepeat').value;
+      if (!title) {
+        alert('Please enter a medicine or document name.');
+        return;
+      }
+      await addReminderRecord(title, time24, repeat);
+      document.getElementById('settingsRemTitle').value = '';
+    };
+
+    window.deleteReminder = function (id) {
+      const list = JSON.parse(localStorage.getItem(getRemindersKey()) || '[]');
+      localStorage.setItem(getRemindersKey(), JSON.stringify(list.filter(r => r.id !== id)));
+      renderRemindersList();
+    };
+
+    function renderRemindersList() {
+      const container = document.getElementById('remindersList');
+      if (!container) return;
+      const list = JSON.parse(localStorage.getItem(getRemindersKey()) || '[]');
+      if (!list.length) {
+        container.innerHTML = '<div style="font-size: 0.84rem; color: var(--muted);">No active reminders yet.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      list.forEach(rem => {
+        const div = document.createElement('div');
+        div.className = 'reminder-item';
+        div.innerHTML = `
+          <div style="min-width: 0; flex: 1;">
+            <div style="font-size: 0.9rem; font-weight: 600; color: var(--text);">${escapeHtml(rem.title)}</div>
+            <div style="font-size: 0.78rem; color: var(--primary); font-weight: 600;">⏰ ${format24ToUserPref(rem.time24)} • ${rem.repeat}</div>
+          </div>
+          <button class="mini-btn del" onclick="deleteReminder('${rem.id}')">Remove</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function triggerReminderAlert(title, langCode) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Sambhasha Reminder', { body: title });
+      }
+      const speakAlarm = localStorage.getItem('sambhasha_voice_alarm') !== 'false';
+      if (speakAlarm) {
+        speakWithEdgeVoice(`Reminder: ${title}`, langCode || selectedLangCode);
+      } else {
+        alert(`⏰ Sambhasha Reminder:\n${title}`);
+      }
+    }
+
+    window.testReminderNotification = function () {
+      triggerReminderAlert('Time to take your scheduled medicine.', selectedLangCode);
+    };
+
+    // Background scheduler checks every 20 seconds for due reminders
+    setInterval(() => {
+      if (!currentUser) return;
+      const enabled = localStorage.getItem('sambhasha_notif_enabled') !== 'false';
+      if (!enabled) return;
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentHHMM = `${hh}:${mm}`;
+      const minuteStamp = `${now.toDateString()}_${currentHHMM}`;
+
+      if (lastTriggeredMinute === minuteStamp) return;
+
+      const list = JSON.parse(localStorage.getItem(getRemindersKey()) || '[]');
+      let updated = false;
+
+      list.forEach(rem => {
+        if (!rem.active) return;
+        const isNightSecondSlot = rem.repeat === 'Morning & Night' && currentHHMM === '21:00';
+        if (rem.time24 === currentHHMM || isNightSecondSlot) {
+          lastTriggeredMinute = minuteStamp;
+          triggerReminderAlert(rem.title, rem.langCode);
+          if (rem.repeat === 'Once') {
+            rem.active = false;
+            updated = true;
+          }
+        }
+      });
+
+      if (updated) {
+        localStorage.setItem(getRemindersKey(), JSON.stringify(list));
+        renderRemindersList();
+      }
+    }, 20000);
+
+    // ==================== PER-USER HISTORY (GPAY / PHONEPE STYLE) ====================
+    function getLocalHistoryKey() {
+      return currentUser ? `sambhasha_history_${currentUser.uid}` : 'sambhasha_history_guest_user';
+    }
+
+    async function saveToUserHistory(entry) {
+      if (!currentUser) return;
+      const item = {
+        id: Date.now().toString(),
+        createdIso: new Date().toISOString(),
+        langName: selectedLangName,
+        langCode: selectedLangCode,
+        type: entry.type,
+        title: entry.title,
+        response: entry.response
+      };
+
+      if (useFirebase && fbDb && currentUser.uid !== 'guest_user') {
+        try {
+          await addDoc(collection(fbDb, 'users', currentUser.uid, 'history'), {
+            ...item,
+            createdAt: serverTimestamp()
+          });
+        } catch (e) {}
+      }
+
+      const existing = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
+      existing.unshift(item);
+      localStorage.setItem(getLocalHistoryKey(), JSON.stringify(existing.slice(0, 100)));
+      loadUserHistory();
+    }
+
+    async function loadUserHistory() {
+      if (!currentUser) return;
+      let items = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
+
+      if (useFirebase && fbDb && currentUser.uid !== 'guest_user') {
+        try {
+          const q = query(collection(fbDb, 'users', currentUser.uid, 'history'), orderBy('createdAt', 'desc'));
+          const snap = await getDocs(q);
+          if (!snap.empty) {
+            items = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+          }
+        } catch (e) {}
+      }
+
+      cachedHistory = items;
+      document.getElementById('navHistoryLabel').textContent = items.length ? `History (${items.length})` : 'History';
+      renderHistoryList(items);
+    }
+
+    window.filterHistoryList = function () {
+      const q = document.getElementById('historySearchInput').value.trim().toLowerCase();
+      if (!q) {
+        renderHistoryList(cachedHistory);
+        return;
+      }
+      const filtered = cachedHistory.filter(item =>
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.response || '').toLowerCase().includes(q) ||
+        (item.langName || '').toLowerCase().includes(q)
+      );
+      renderHistoryList(filtered);
+    };
+
+    function renderHistoryList(items) {
+      const listEl = document.getElementById('historyList');
+      if (!items.length) {
+        listEl.innerHTML = `<div class="card" style="color: var(--muted); font-size: 0.92rem; text-align: center;">No matching history records found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      items.forEach((item) => {
+        const icon = item.type === 'Question' ? '💬' : '📄';
+        const formattedTime = item.createdIso ? formatDisplayTime(item.createdIso) : (item.timestamp || '');
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div class="history-icon">${icon}</div>
+          <div class="history-body">
+            <div class="history-top">
+              <span class="history-title">${escapeHtml(item.title)}</span>
+              <span class="lang-tag">${item.langName}</span>
+            </div>
+            <div class="history-time">${formattedTime}</div>
+            <div class="history-a">${escapeHtml(item.response)}</div>
+            <div class="history-actions">
+              <button class="mini-btn" onclick="replayHistoryItem('${item.id}')">🔊 Listen</button>
+              <button class="mini-btn" onclick="shareHistoryItem('${item.id}')">Share</button>
+              <button class="mini-btn" onclick="openHistoryInScan('${item.id}')">Open</button>
+              <button class="mini-btn del" onclick="deleteHistoryItem('${item.id}', '${item.docId || ''}')">Delete</button>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    window.replayHistoryItem = function (id) {
+      const found = cachedHistory.find(i => i.id === id);
+      if (found) speakWithEdgeVoice(found.response, found.langCode || selectedLangCode);
+    };
+
+    window.shareHistoryItem = function (id) {
+      const found = cachedHistory.find(i => i.id === id);
+      if (found) shareExplanation('native', found.response);
+    };
+
+    window.openHistoryInScan = function (id) {
+      const found = cachedHistory.find(i => i.id === id);
+      if (found) {
+        switchBottomTab('scan');
+        const outputBox = document.getElementById('outputBox');
+        outputBox.className = 'result-text';
+        outputBox.textContent = found.response;
+        lastSpokenText = found.response;
+        document.getElementById('shareSection').style.display = 'flex';
+      }
+    };
+
+    window.deleteHistoryItem = async function (id, docId) {
+      if (useFirebase && fbDb && docId && currentUser && currentUser.uid !== 'guest_user') {
+        try { await deleteDoc(doc(fbDb, 'users', currentUser.uid, 'history', docId)); } catch (e) {}
+      }
+      const items = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || '[]');
+      localStorage.setItem(getLocalHistoryKey(), JSON.stringify(items.filter(i => i.id !== id)));
+      loadUserHistory();
+    };
+
+    window.clearUserHistory = function () {
+      if (!confirm('Clear all saved history?')) return;
+      localStorage.removeItem(getLocalHistoryKey());
+      loadUserHistory();
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ==================== CORE SCANNER & EDGE VOICE ====================
+    function getApiKey() {
+      const saved = localStorage.getItem('sambhasha_gemini_key');
+      if (saved && saved.startsWith("AIza")) return saved.trim();
+      if (DEFAULT_API_KEY && DEFAULT_API_KEY.startsWith("AIza")) return DEFAULT_API_KEY.trim();
+      return '';
+    }
+
+    window.saveApiKey = function () {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (key) {
+        localStorage.setItem('sambhasha_gemini_key', key);
+        alert('API Key saved!');
+      }
+    };
+
+    function populateEdgeVoices() {
+      const allVoices = window.speechSynthesis.getVoices();
+      const selectEl = document.getElementById('voiceSelect');
+      if (!allVoices.length) return;
+
+      const prefix = selectedLangCode.split('-')[0].toLowerCase();
+      const preferredNames = PREFERRED_EDGE_VOICES[selectedLangCode] || [];
+
+      let matching = allVoices.filter(v =>
+        v.lang.toLowerCase().startsWith(prefix) ||
+        v.name.toLowerCase().includes(selectedLangName.toLowerCase())
+      );
+
+      matching.sort((a, b) => {
+        const aNatural = a.name.toLowerCase().includes('natural') ? 10 : 0;
+        const bNatural = b.name.toLowerCase().includes('natural') ? 10 : 0;
+        const aPref = preferredNames.some(n => a.name.includes(n)) ? 5 : 0;
+        const bPref = preferredNames.some(n => b.name.includes(n)) ? 5 : 0;
+        return (bNatural + bPref) - (aNatural + aPref);
+      });
+
+      selectEl.innerHTML = '';
+      const list = matching.length ? matching : allVoices;
+      list.forEach(voice => {
+        const opt = document.createElement('option');
+        opt.value = voice.name;
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const key = getApiKey();
+      if (key) document.getElementById('apiKeyInput').value = key;
+      populateEdgeVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = populateEdgeVoices;
+      }
+      setTimeout(populateEdgeVoices, 400);
+
+      if (useFirebase && fbAuth) {
+        onAuthStateChanged(fbAuth, (user) => {
+          if (user) {
+            handlePostAuth({
+              uid: user.uid,
+              displayName: user.displayName || user.email || user.phoneNumber,
+              email: user.email || ''
+            }, false);
+          }
+        });
+      } else {
+        const savedUser = localStorage.getItem('sambhasha_active_user');
+        if (savedUser) {
+          finalizeLogin(JSON.parse(savedUser));
+        }
+      }
+    });
+
+    window.selectLanguage = function (btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedLangCode = btn.getAttribute('data-lang');
+      selectedLangName = btn.getAttribute('data-name');
+      document.getElementById('prefLangSelect').value = selectedLangCode;
+
+      stopSpeech();
+      populateEdgeVoices();
+
+      const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
+      document.getElementById('scanBtn').textContent = labels.scanBtn;
+      document.getElementById('questionInput').placeholder = labels.askPlaceholder;
+
+      const outputBox = document.getElementById('outputBox');
+      if (!currentBase64) {
+        outputBox.className = 'result-text result-placeholder';
+        outputBox.textContent = labels.placeholder;
+      } else {
+        analyzeCurrentImage();
+      }
+    };
+
+    function speakWithEdgeVoice(text, overrideLangCode = null) {
+      if (!text) return;
+      lastSpokenText = text;
+      stopSpeech();
+
+      const langToUse = overrideLangCode || selectedLangCode;
+      const statusEl = document.getElementById('voiceStatus');
+      const cleanText = text.replace(/[*#_`>-]/g, ' ').replace(/\s+/g, ' ').trim();
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = langToUse;
+      utterance.rate = 0.96;
+
+      const voices = window.speechSynthesis.getVoices();
+      if (!overrideLangCode) {
+        const chosenName = document.getElementById('voiceSelect').value;
+        const chosenVoice = voices.find(v => v.name === chosenName);
+        if (chosenVoice) utterance.voice = chosenVoice;
+      } else {
+        const prefix = langToUse.split('-')[0].toLowerCase();
+        const best = voices.find(v => v.lang.toLowerCase().startsWith(prefix) && v.name.toLowerCase().includes('natural'))
+          || voices.find(v => v.lang.toLowerCase().startsWith(prefix));
+        if (best) utterance.voice = best;
+      }
+
+      utterance.onstart = () => {
+        statusEl.textContent = 'Speaking';
+        statusEl.classList.add('speaking');
+        keepAliveTimer = setInterval(() => {
+          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            window.speechSynthesis.resume();
+          }
+        }, 10000);
+      };
+
+      utterance.onend = () => {
+        clearInterval(keepAliveTimer);
+        statusEl.textContent = 'Ready';
+        statusEl.classList.remove('speaking');
+      };
+
+      utterance.onerror = () => {
+        clearInterval(keepAliveTimer);
+        statusEl.textContent = 'Ready';
+        statusEl.classList.remove('speaking');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    window.replaySpeech = function () {
+      if (lastSpokenText) speakWithEdgeVoice(lastSpokenText);
+    };
+
+    window.stopSpeech = function () {
+      clearInterval(keepAliveTimer);
+      window.speechSynthesis.cancel();
+      const statusEl = document.getElementById('voiceStatus');
+      statusEl.textContent = 'Ready';
+      statusEl.classList.remove('speaking');
+    };
+
+    window.handleImageUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 1400;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > MAX_DIM) {
+            height *= MAX_DIM / width;
+            width = MAX_DIM;
+          } else if (height > MAX_DIM) {
+            width *= MAX_DIM / height;
+            height = MAX_DIM;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          currentMimeType = 'image/jpeg';
+          currentBase64 = dataUrl.split(',')[1];
+
+          document.getElementById('previewImg').src = dataUrl;
+          document.getElementById('previewWrap').style.display = 'flex';
+          analyzeCurrentImage(file.name);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    async function analyzeCurrentImage(fileName = 'Document Scan') {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        switchBottomTab('settings');
+        alert('Please paste and save your Gemini Vision API Key in Settings first.');
+        return;
+      }
+      if (!currentBase64) return;
+
+      const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
+      const outputBox = document.getElementById('outputBox');
+      const scanBtn = document.getElementById('scanBtn');
+
+      scanBtn.disabled = true;
+      outputBox.className = 'result-text result-placeholder';
+      outputBox.textContent = labels.reading;
+      stopSpeech();
+
+      const prompt = `You are Sambhasha, a concise voice accessibility assistant. Examine this image carefully—it could be a medicine strip, doctor's prescription, utility bill, official/government form, bank notice, receipt, or product label.
+
+Respond ONLY in natural, simple ${selectedLangName} (using native ${selectedLangName} script).
+Do NOT use bullet points, headings, or long paragraphs. Write ONLY 2 to 3 short, direct spoken sentences summarizing what this document/item is and the most important details:
+- If it is a medicine or prescription: state the medicine name, what it is for, when/how to take it, and the expiry date.
+- If it is a bill or receipt: state what the bill is for, the total amount due, and the due date.
+- If it is an official form, letter, or notice: state what the document is about, any required action or deadline, and key names/numbers.
+- For any other item: state what it is and its key printed information clearly.`;
+
+      try {
+        const resultText = await callGeminiVisionAPI(apiKey, prompt, currentBase64, currentMimeType);
+        outputBox.className = 'result-text';
+        outputBox.textContent = resultText;
+        document.getElementById('shareSection').style.display = 'flex';
+        speakWithEdgeVoice(resultText);
+
+        await saveToUserHistory({
+          type: 'Scan',
+          title: fileName || 'Scanned Document',
+          response: resultText
+        });
+      } catch (err) {
+        outputBox.className = 'result-text';
+        outputBox.textContent = `Error: ${err.message}`;
+      } finally {
+        scanBtn.disabled = false;
+      }
+    }
+
+    window.askFollowUp = async function () {
+      const apiKey = getApiKey();
+      const question = document.getElementById('questionInput').value.trim();
+      if (!apiKey) {
+        switchBottomTab('settings');
+        alert('Please paste and save your Gemini Vision API Key in Settings first.');
+        return;
+      }
+      if (!question) return;
+
+      const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
+      const outputBox = document.getElementById('outputBox');
+      outputBox.className = 'result-text result-placeholder';
+      outputBox.textContent = labels.reading;
+      stopSpeech();
+
+      const prompt = `Based ONLY on the uploaded image, answer this question in 1 to 2 short, direct spoken sentences in natural ${selectedLangName} (native script): "${question}"`;
+
+      try {
+        const resultText = await callGeminiVisionAPI(apiKey, prompt, currentBase64, currentMimeType);
+        outputBox.className = 'result-text';
+        outputBox.textContent = resultText;
+        document.getElementById('shareSection').style.display = 'flex';
+        document.getElementById('questionInput').value = '';
+        speakWithEdgeVoice(resultText);
+
+        await saveToUserHistory({
+          type: 'Question',
+          title: question,
+          response: resultText
+        });
+      } catch (err) {
+        outputBox.className = 'result-text';
+        outputBox.textContent = `Error: ${err.message}`;
+      }
+    };
+
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function callGeminiVisionAPI(apiKey, promptText, base64Data, mimeType) {
+      const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.0-flash'];
+      const parts = [{ text: promptText }];
+      if (base64Data) {
+        parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
+      }
+
+      let lastError = null;
+      for (const model of models) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const response = await fetchWithTimeout(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts }],
+                generationConfig: { thinkingConfig: { thinkingLevel: "LOW" } }
+              })
+            }, 25000);
+
+            const data = await response.json();
+            if (!response.ok) {
+              if ((response.status === 503 || response.status === 429) && attempt === 1) {
+                await sleep(2000);
+                continue;
+              }
+              throw new Error(data.error?.message || `HTTP ${response.status}`);
+            }
+
+            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!reply) throw new Error('Could not read image.');
+            return reply;
+          } catch (err) {
+            lastError = err;
+            break;
+          }
+        }
+      }
+      throw new Error(lastError?.message || 'Please try again.');
+    }
+
+    window.toggleVoiceInput = function () {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      const micBtn = document.getElementById('micBtn');
+      const recognition = new SpeechRecognition();
+      recognition.lang = selectedLangCode;
+      recognition.interimResults = false;
+
+      micBtn.style.background = '#fee2e2';
+      stopSpeech();
+
+      recognition.onresult = (event) => {
+        document.getElementById('questionInput').value = event.results[0][0].transcript;
+        micBtn.style.background = '';
+        askFollowUp();
+      };
+      recognition.onerror = () => { micBtn.style.background = ''; };
+      recognition.onend = () => { micBtn.style.background = ''; };
+      recognition.start();
+    };
+  </script>
+</body>
+</html>
