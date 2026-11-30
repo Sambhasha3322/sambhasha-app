@@ -2282,32 +2282,52 @@
 
     async function translateToSelectedLanguage(englishText) {
       const targetLang = TRANSLATE_TARGETS[selectedLangCode] || 'en';
-      if (targetLang === 'en') return englishText;
+      if (targetLang === 'en' || !englishText) return englishText;
 
+      // 1. Primary: Google Translate GTX endpoint
       try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(englishText)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const translated = (data[0] || []).map(part => part[0]).join('');
-          if (translated && translated.trim()) return translated.trim();
+        const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(englishText)}`;
+        const gRes = await fetch(gUrl);
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          const joined = (gData[0] || []).map(part => part[0]).join('').trim();
+          if (joined && joined.toLowerCase() !== englishText.toLowerCase()) return joined;
         }
       } catch (e) {}
 
+      // 2. Fallback: Lingva public translator (reliable for Telugu & Tamil)
       try {
-        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishText.slice(0, 480))}&langpair=en|${targetLang}`;
-        const mmRes = await fetch(mmUrl);
-        if (mmRes.ok) {
-          const mmData = await mmRes.json();
-          if (mmData?.responseData?.translatedText) {
-            return mmData.responseData.translatedText;
-          }
+        const lUrl = `https://lingva.ml/api/v1/en/${targetLang}/${encodeURIComponent(englishText)}`;
+        const lRes = await fetch(lUrl);
+        if (lRes.ok) {
+          const lData = await lRes.json();
+          if (lData && lData.translation) return lData.translation.trim();
         }
+      } catch (e) {}
+
+      // 3. Fallback: MyMemory sentence-by-sentence (stays under 500-char limit)
+      try {
+        const sentences = englishText.match(/[^.!?]+[.!?]+/g) || [englishText];
+        const translatedParts = [];
+        for (const s of sentences) {
+          const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(s.trim())}&langpair=en|${targetLang}`;
+          const mmRes = await fetch(mmUrl);
+          if (mmRes.ok) {
+            const mmData = await mmRes.json();
+            const out = mmData?.responseData?.translatedText;
+            if (out && !out.includes('MYMEMORY WARNING')) {
+              translatedParts.push(out.trim());
+              continue;
+            }
+          }
+          translatedParts.push(s.trim());
+        }
+        const finalMm = translatedParts.join(' ').trim();
+        if (finalMm) return finalMm;
       } catch (e) {}
 
       return englishText;
     }
-
     async function renderTranslatedSummary(fileName = 'Scanned Document', saveHistory = true) {
       const outputBox = document.getElementById('outputBox');
       const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
