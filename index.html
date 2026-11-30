@@ -2231,20 +2231,77 @@
       reader.readAsDataURL(file);
     };
 
-    function formatExtractedSummary(rawText) {
-      const lines = rawText
-        .split('\n')
-        .map(l => l.replace(/\s+/g, ' ').trim())
-        .filter(l => l.length >= 2);
+    function buildEnglishSummary(rawText) {
+      const cleaned = rawText
+        .replace(/[|{}\[\]~`]/g, ' ')
+        .replace(/\b[A-Za-z]\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-      if (!lines.length) {
-        return 'No clear text detected. Please hold the camera steady in bright light and try again.';
+      if (!cleaned || cleaned.length < 5) {
+        return 'No clear text was detected. Please take a brighter, closer photo and try again.';
       }
 
-      const priorityKeywords = /(exp|expiry|mfg|batch|mrp|rs|inr|total|due|amount|tablet|capsule|mg|ml|dose|twice|daily|name|dob|aadhaar|government|india|form)/i;
-      const keyLines = lines.filter(l => priorityKeywords.test(l));
-      const chosen = keyLines.length >= 2 ? keyLines.slice(0, 6) : lines.slice(0, 6);
-      return chosen.join('\n');
+      const lower = cleaned.toLowerCase();
+
+      // 1. Aadhaar / Government Form detection
+      if (lower.includes('aadhaar') || lower.includes('enrolment') || lower.includes('uidai') || lower.includes('biometric')) {
+        const isFree = lower.includes('no charges') || lower.includes('free');
+        return `This is an Aadhaar Enrolment and Update Form from the Government of India. ${isFree ? 'Enrolment and mandatory biometric updates are free of charge. ' : ''}Fill in the form using capital letters and provide your Aadhaar number if updating details.`;
+      }
+
+      // 2. Medicine / Prescription detection
+      if (/(tablet|capsule|mg|ml|syrup|exp|expiry|dose|dosage|rx|pharmacy|paracetamol|amoxicillin|cetirizine)/i.test(lower)) {
+        const expMatch = cleaned.match(/(?:exp|expiry|exp\. date)[:\s-]*([A-Za-z0-9\/\-]+)/i);
+        const doseMatch = cleaned.match(/(\d+\s*(?:mg|ml|mcg))/i);
+        const lines = rawText.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(l => l.length > 3);
+        const medName = lines.find(l => /[A-Za-z]{4,}/.test(l) && !/government|india|batch|mfg|exp/i.test(l)) || 'this medicine';
+        return `This is a medicine label for ${medName}${doseMatch ? ` (${doseMatch[1]})` : ''}.${expMatch ? ` Expiry date is ${expMatch[1]}.` : ''} Please confirm the exact dosage with your doctor before taking it.`;
+      }
+
+      // 3. Electricity / Utility Bill detection
+      if (/(electricity|bill|kwh|units|due date|consumer|tariff|total amount|payable|tsspdcl|bescom|mahavitaran)/i.test(lower)) {
+        const amtMatch = cleaned.match(/(?:total|amount|payable|rs\.?|inr)[:\s₹]*([0-9,]+(?:\.\d{1,2})?)/i);
+        const dueMatch = cleaned.match(/(?:due date|pay by)[:\s-]*([0-9A-Za-z\/\-]+)/i);
+        return `This is an electricity or utility bill.${amtMatch ? ` The total amount due is Rupees ${amtMatch[1]}.` : ''}${dueMatch ? ` The due date is ${dueMatch[1]}.` : ''}`;
+      }
+
+      // 4. General document fallback (clean top readable sentences)
+      const lines = rawText
+        .split('\n')
+        .map(l => l.replace(/[^A-Za-z0-9.,:/()\-\s]/g, '').replace(/\s+/g, ' ').trim())
+        .filter(l => l.length >= 6);
+
+      const summary = lines.slice(0, 4).join('. ');
+      return summary ? `Document summary: ${summary}.` : 'Could not read clear sentences from this image.';
+    }
+
+    async function translateToSelectedLanguage(englishText) {
+      const targetLang = TRANSLATE_TARGETS[selectedLangCode] || 'en';
+      if (targetLang === 'en') return englishText;
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(englishText)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const translated = (data[0] || []).map(part => part[0]).join('');
+          if (translated && translated.trim()) return translated.trim();
+        }
+      } catch (e) {}
+
+      try {
+        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishText.slice(0, 480))}&langpair=en|${targetLang}`;
+        const mmRes = await fetch(mmUrl);
+        if (mmRes.ok) {
+          const mmData = await mmRes.json();
+          if (mmData?.responseData?.translatedText) {
+            return mmData.responseData.translatedText;
+          }
+        }
+      } catch (e) {}
+
+      return englishText;
     }
 
     async function analyzeCurrentImage(fileName = 'Document Scan') {
@@ -2259,23 +2316,19 @@
 
       scanBtn.disabled = true;
       progressWrap.style.display = 'flex';
-      progressBar.style.width = '10%';
+      progressBar.style.width = '15%';
       progressText.textContent = labels.reading;
       outputBox.className = 'result-text result-placeholder';
       outputBox.textContent = labels.reading;
       stopSpeech();
 
-      const tessLang = TESSERACT_LANGS[selectedLangCode] || 'eng';
-
       try {
-        const worker = await Tesseract.createWorker(tessLang, 1, {
+        const worker = await Tesseract.createWorker('eng', 1, {
           logger: (m) => {
             if (m.status === 'recognizing text') {
               const pct = Math.round((m.progress || 0) * 100);
-              progressBar.style.width = `${Math.max(15, pct)}%`;
-              progressText.textContent = `Reading (${selectedLangName}): ${pct}%`;
-            } else if (m.status) {
-              progressText.textContent = `Loading ${selectedLangName} OCR model...`;
+              progressBar.style.width = `${Math.max(20, pct)}%`;
+              progressText.textContent = `Reading document: ${pct}%`;
             }
           }
         });
@@ -2284,17 +2337,21 @@
         await worker.terminate();
 
         lastExtractedText = (text || '').trim();
-        const summary = formatExtractedSummary(lastExtractedText);
+        progressText.textContent = `Translating into ${selectedLangName}...`;
+        progressBar.style.width = '95%';
+
+        const englishSummary = buildEnglishSummary(lastExtractedText);
+        const localizedOutput = await translateToSelectedLanguage(englishSummary);
 
         outputBox.className = 'result-text';
-        outputBox.textContent = summary;
+        outputBox.textContent = localizedOutput;
         document.getElementById('shareSection').style.display = 'flex';
-        speakWithEdgeVoice(summary);
+        speakWithEdgeVoice(localizedOutput);
 
         await saveToUserHistory({
           type: 'Scan',
           title: fileName || 'Scanned Document',
-          response: summary
+          response: localizedOutput
         });
       } catch (err) {
         outputBox.className = 'result-text';
@@ -2309,38 +2366,47 @@
       const queryStr = document.getElementById('questionInput').value.trim();
       if (!queryStr) return;
 
+      const labels = UI_TEXT[selectedLangCode] || UI_TEXT['en-IN'];
       const outputBox = document.getElementById('outputBox');
+      outputBox.className = 'result-text result-placeholder';
+      outputBox.textContent = labels.reading;
       stopSpeech();
 
       if (!lastExtractedText) {
-        outputBox.className = 'result-text result-placeholder';
-        outputBox.textContent = 'Please scan or upload a document photo first.';
+        const msg = await translateToSelectedLanguage('Please scan or upload a document photo first.');
+        outputBox.className = 'result-text';
+        outputBox.textContent = msg;
         return;
       }
 
       const keywords = queryStr.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-      const lines = lastExtractedText.split('\n').map(l => l.trim()).filter(Boolean);
+      const lines = lastExtractedText
+        .split('\n')
+        .map(l => l.replace(/[^A-Za-z0-9.,:/()\-\s]/g, '').replace(/\s+/g, ' ').trim())
+        .filter(l => l.length > 2);
+
       const matches = lines.filter(line =>
         keywords.some(kw => line.toLowerCase().includes(kw))
       );
 
-      const answer = matches.length
-        ? matches.slice(0, 4).join('\n')
-        : `No exact match for "${queryStr}". Full scanned text:\n${lines.slice(0, 8).join('\n')}`;
+      const englishReply = matches.length
+        ? `Found in document: ${matches.slice(0, 3).join('. ')}.`
+        : buildEnglishSummary(lastExtractedText);
+
+      const localizedReply = await translateToSelectedLanguage(englishReply);
 
       outputBox.className = 'result-text';
-      outputBox.textContent = answer;
+      outputBox.textContent = localizedReply;
       document.getElementById('shareSection').style.display = 'flex';
       document.getElementById('questionInput').value = '';
-      speakWithEdgeVoice(answer);
+      speakWithEdgeVoice(localizedReply);
 
       await saveToUserHistory({
         type: 'Question',
         title: queryStr,
-        response: answer
+        response: localizedReply
       });
     };
-
     window.toggleVoiceInput = function () {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) return;
